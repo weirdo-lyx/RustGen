@@ -1,0 +1,157 @@
+/* 页面基础样式 */
+body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+    background-color: #f0f2f5;
+    margin: 0;
+}
+
+/* 标题区域：标题+返回按钮 */
+.page-header {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    color: #333;
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.5; /* 增加标题高度 */
+}
+
+/* 返回按钮样式：柔和配色+hover交互 */
+.back-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: #e6f7ff; /* 浅蓝底色，更柔和 */
+    color: #409eff;      /* 主色调文字 */
+    border: 1px solid #b3d9ff;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    width: fit-content;
+}
+
+.back-btn:hover {
+    background: #c6e8ff;
+    border-color: #409eff;
+    transform: translateY(-1px);
+}
+
+/* 时间粒度选择器样式 */
+.time-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.time-filter label {
+    color: #666;
+    font-size: 14px;
+}
+
+#durationSelect {
+    padding: 6px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+#durationSelect:focus {
+    outline: none;
+    border-color: #42b983;
+}
+
+/* 胶囊容器：自适应换行布局 */
+.capsule-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+    padding: 0 20px;
+}
+
+/* 胶囊样式 */
+.capsule {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 30px;
+    padding: 12px 20px;
+    min-width: 280px;
+    max-width: 400px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative; /* 用于悬浮提示定位 */
+}
+
+.capsule:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* 胶囊内文本 */
+.capsule .knowledge-name {
+    font-weight: 600;
+    color: #333;
+    margin-right: 10px;
+}
+
+.capsule .question-count {
+    color: #42b983;
+    font-weight: bold;
+}
+
+/* 悬浮提示框 */
+.capsule .tooltip {
+    visibility: hidden;
+    width: 280px;
+    background: #333;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%; /* 位于胶囊上方 */
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    box-sizing: border-box;
+}
+
+/* 提示框底部小三角 */
+.capsule .tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #333 transparent transparent transparent;
+}
+
+/* 悬浮时显示提示框 */
+.capsule:hover .tooltip {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* 空数据/错误提示样式 */
+.empty-tip {
+    text-align: center;
+    color: #666;
+    padding: 50px 20px;
+    font-size: 16px;
+}

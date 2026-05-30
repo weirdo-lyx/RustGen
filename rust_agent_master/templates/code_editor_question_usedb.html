@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rust习题查询系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f9fafb;
+            font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+        }
+        .question-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+        }
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+        .option-item {
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .option-item:hover {
+            background-color: #f3f4f6;
+            border-left-color: #3b82f6;
+        }
+        .code-block {
+            position: relative;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        .copy-btn:hover {
+            opacity: 1;
+        }
+        .answer-label, .explanation-label {
+            font-weight: 600;
+            color: #1e40af;
+        }
+        .answer-content {
+            background-color: #f0f9ff;
+            border-left: 4px solid #3b82f6;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        .answer-content.show {
+            max-height: 800px;
+        }
+        .explanation-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        .explanation-content.show {
+            max-height: 800px;
+        }
+        .type-tag {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 9999px;
+        }
+        .knowledge-group {
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+        .group-header {
+            background-color: #f8fafc;
+            padding: 0.75rem 1rem;
+            font-weight: 500;
+            color: #1f2937;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+        .group-content {
+            padding: 0 1rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-in-out, padding 0.3s ease-in-out;
+            overflow-y: hidden;
+        }
+        .group-content.show {
+            padding: 1rem;
+            max-height: 1000px;
+            overflow-y: auto;
+        }
+        .knowledge-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            color: #4b5563;
+        }
+        .option-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        .option-letter {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            line-height: 24px;
+            text-align: center;
+            background-color: #e5e7eb;
+            border-radius: 50%;
+            margin-right: 8px;
+            font-weight: bold;
+        }
+        .blank-container {
+            margin-top: 1rem;
+        }
+        .blank-item {
+            margin-bottom: 0.5rem;
+            padding: 0.5rem;
+            background-color: #f8fafc;
+            border-radius: 0.375rem;
+        }
+        .blank-number {
+            font-weight: bold;
+            color: #3b82f6;
+            margin-right: 0.5rem;
+        }
+        .blank-answer {
+            background-color: #fef3c7;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-weight: 500;
+        }
+        .reading-material {
+            background-color: #f8fafc;
+            border-left: 4px solid #6b7280;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0.375rem;
+        }
+        .code-container {
+            margin-top: 1rem;
+        }
+        .text-content {
+            white-space: pre-line;
+            line-height: 1.6;
+        }
+        /* 导航按钮样式 - 适配小屏 */
+        .nav-btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            width: 100%;
+            max-width: 1100px;
+            padding: 0 20px;
+            box-sizing: border-box;
+            justify-content: center;
+            flex-wrap: wrap; /* 小屏自动换行 */
+        }
+        .nav-btn {
+            background: #4f8cff;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px; /* 缩小内边距适配小屏 */
+            font-size: 0.9rem; /* 缩小字体 */
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            white-space: nowrap; /* 防止文字换行 */
+        }
+        .nav-btn:hover {
+            background: #3a79e0;
+        }
+        /* ========== 关键：拆分左右容器的布局样式 ========== */
+        .knowledge-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+        }
+        .left-knowledge, .right-knowledge {
+            width: 100%;
+        }
+        /* 适配移动端：小屏合并为单列 */
+        @media (max-width: 768px) {
+            .knowledge-container {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .nav-btn-group {
+                gap: 8px;
+                padding: 0 10px;
+            }
+            .nav-btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+            .knowledge-group {
+                margin-bottom: 0.5rem;
+            }
+            .question-card {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="container mx-auto px-4 py-8">
+    <div class="text-center mb-10">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">
+            <i class="fas fa-book-open mr-2"></i> Rust习题查询系统
+        </h1>
+        <p class="text-gray-500">选择知识点和题目类型，查看结构化习题</p>
+    </div>
+
+    <!-- 导航按钮组 -->
+    <div class="nav-btn-group">
+        <a href="/dashboard" class="nav-btn">
+            <i class="fas fa-arrow-left"></i> 返回问答界面
+        </a>
+        <a href="/code_editor" class="nav-btn">
+            <i class="fas fa-code"></i> 代码编辑器
+        </a>
+        <a href="/personalized_practice" class="nav-btn">
+            <i class="fas fa-magic"></i> 个性化生成题目
+        </a>
+        <a href="/history_questions" class="nav-btn">
+            <i class="fas fa-clipboard-list"></i> 查看已保存题目
+        </a>
+    </div>
+
+    <!-- 查询表单卡片 -->
+    <div class="bg-white rounded-xl shadow p-6 mb-8">
+        <!-- 知识点选择区域 -->
+        <div class="mb-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-list-ul mr-2 text-blue-500"></i> 选择知识点（至少1个）
+            </h2>
+
+            <!-- ========== 关键：拆分为左右两个独立容器 ========== -->
+            <div class="knowledge-container">
+                <!-- 左侧知识点容器 -->
+                <div class="left-knowledge">
+                    <!-- 基础类型分组 -->
+                    <div class="knowledge-group">
+                        <div class="group-header" onclick="toggleGroup(this)">
+                            <span>基础类型</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </div>
+                        <div class="group-content space-y-2">
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="变量与常量">
+                                <span>变量与常量</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="基本数据类型">
+                                <span>基本数据类型</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="复合类型">
+                                <span>复合类型</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="集合类型">
+                                <span>集合类型</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="固定宽度数值类型">
+                                <span>固定宽度数值类型</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="布尔类型">
+                                <span>布尔类型</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="字符存储">
+                                <span>字符存储</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="字符串类型">
+                                <span>字符串类型</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="字符串切片">
+                                <span>字符串切片</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="数组、向量（Vec）、切片的区别">
+                                <span>数组、向量（Vec）、切片的区别</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="元组与数组的区别">
+                                <span>元组与数组的区别</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="浮点数精度">
+                                <span>浮点数精度</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="整型溢出处理">
+                                <span>整型溢出处理</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="类型推断">
+                                <span>类型推断</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 所有权机制分组 -->
+                    <div class="knowledge-group">
+                        <div class="group-header" onclick="toggleGroup(this)">
+                            <span>所有权机制</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </div>
+                        <div class="group-content space-y-2">
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="所有权机制">
+                                <span>所有权机制</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="所有权基础（定义、规则、重要性）">
+                                <span>所有权基础（定义、规则、重要性）</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="所有权转移与移动语义">
+                                <span>所有权转移与移动语义</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="移动">
+                                <span>移动</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="引用与借用">
+                                <span>引用与借用</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="借用规则（不可变/可变引用）">
+                                <span>借用规则（不可变/可变引用）</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="深浅拷贝与移动的区别">
+                                <span>深浅拷贝与移动的区别</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="函数参数与返回值的所有权处理">
+                                <span>函数参数与返回值的所有权处理</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="引用传递与函数参数/返回值（不转移所有权）">
+                                <span>引用传递与函数参数/返回值（不转移所有权）</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="循环引用处理">
+                                <span>循环引用处理</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="多线程中的所有权与线程安全（Arc）">
+                                <span>多线程中的所有权与线程安全（Arc）</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="共享所有权（Rc 与 Arc）">
+                                <span>共享所有权（Rc 与 Arc）</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="Rc 与 Arc 的异同">
+                                <span>Rc 与 Arc 的异同</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="Copy trait">
+                                <span>Copy trait</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="Copy trait 与 Clone trait">
+                                <span>Copy trait 与 Clone trait</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="Copy 与 Clone 的区别">
+                                <span>Copy 与 Clone 的区别</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 表达式与语句分组 -->
+                    <div class="knowledge-group">
+                        <div class="group-header" onclick="toggleGroup(this)">
+                            <span>表达式与语句</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </div>
+                        <div class="group-content space-y-2">
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="基础表达式">
+                                <span>基础表达式</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="块表达式和return表达式及表达式副作用">
+                                <span>块表达式和return表达式及表达式副作用</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="条件表达式和循环表达式">
+                                <span>条件表达式和循环表达式</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="语句">
+                                <span>语句</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="闭包">
+                                <span>闭包</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 结构体与枚举分组 -->
+                    <div class="knowledge-group">
+                        <div class="group-header" onclick="toggleGroup(this)">
+                            <span>结构体与枚举</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </div>
+                        <div class="group-content space-y-2">
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="结构体">
+                                <span>结构体</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="结构体-补充">
+                                <span>结构体-补充</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="枚举">
+                                <span>枚举</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="模式匹配">
+                                <span>模式匹配</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧知识点容器 -->
+                <div class="right-knowledge">
+                    <!-- 类型转换与指针分组 -->
+                    <div class="knowledge-group">
+                        <div class="group-header" onclick="toggleGroup(this)">
+                            <span>类型转换与指针</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </div>
+                        <div class="group-content space-y-2">
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="类型转换与类型别名">
+                                <span>类型转换与类型别名</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="指针类型">
+                                <span>指针类型</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="Box<T>类型">
+                                <span>Box&lt;T&gt;类型</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="String与&str的区别">
+                                <span>String与&amp;str的区别</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="内存管理（Box、引用、裸指针）">
+                                <span>内存管理（Box、引用、裸指针）</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="显/隐式数值类型转换">
+                                <span>显/隐式数值类型转换</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="引用类型">
+                                <span>引用类型</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 生命周期与引用分组 -->
+                    <div class="knowledge-group">
+                        <div class="group-header" onclick="toggleGroup(this)">
+                            <span>生命周期与引用</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </div>
+                        <div class="group-content space-y-2">
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="生命周期">
+                                <span>生命周期</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="引用的定义、分类与核心规则">
+                                <span>引用的定义、分类与核心规则</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="引用的安全性（避免悬垂指针、非空特性）">
+                                <span>引用的安全性（避免悬垂指针、非空特性）</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="引用与所有权的关系">
+                                <span>引用与所有权的关系</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="多线程安全的智能指针（Arc）">
+                                <span>多线程安全的智能指针（Arc）</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 函数与模块分组 -->
+                    <div class="knowledge-group">
+                        <div class="group-header" onclick="toggleGroup(this)">
+                            <span>函数与模块</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </div>
+                        <div class="group-content space-y-2">
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="函数声明定义及参数传递">
+                                <span>函数声明定义及参数传递</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="函数指针">
+                                <span>函数指针</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="模块">
+                                <span>模块</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 其他分组 -->
+                    <div class="knowledge-group">
+                        <div class="group-header" onclick="toggleGroup(this)">
+                            <span>其他</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </div>
+                        <div class="group-content space-y-2">
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="Option与Result类型">
+                                <span>Option与Result类型</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="基础运算与位运算">
+                                <span>基础运算与位运算</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="算法逻辑（排序、质数查找、组合问题）">
+                                <span>算法逻辑（排序、质数查找、组合问题）</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="字符串替换与格式化">
+                                <span>字符串替换与格式化</span>
+                            </label>
+                            <label class="knowledge-item cursor-pointer">
+                                <input type="checkbox" class="knowledge-checkbox" value="Vec<T>的容量与长度">
+                                <span>Vec&lt;T&gt;的容量与长度</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 题目类型选择区域 -->
+        <div class="mb-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-file-text-o mr-2 text-blue-500"></i> 选择题目类型（至少1个）
+            </h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                <label class="flex items-center space-x-2 p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-blue-300 transition">
+                    <input type="checkbox" class="type-checkbox" value="sel">
+                    <span>选择题</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-blue-300 transition">
+                    <input type="checkbox" class="type-checkbox" value="pro">
+                    <span>编程题</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-blue-300 transition">
+                    <input type="checkbox" class="type-checkbox" value="ess">
+                    <span>简答题</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-blue-300 transition">
+                    <input type="checkbox" class="type-checkbox" value="fil">
+                    <span>填空题</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-blue-300 transition">
+                    <input type="checkbox" class="type-checkbox" value="rea">
+                    <span>阅读题</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="flex justify-center gap-4">
+            <button id="queryBtn" class="px-6 py-3 bg-blue-600 text-white rounded-lg flex items-center gap-2 hover:bg-blue-700 transition">
+                <i class="fas fa-search"></i> 查询习题
+            </button>
+            <button id="resetBtn" class="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg flex items-center gap-2 hover:bg-gray-200 transition">
+                <i class="fas fa-refresh"></i> 重置选择
+            </button>
+        </div>
+    </div>
+
+    <!-- 加载状态 -->
+    <div id="loading" class="hidden text-center py-10">
+        <div class="inline-block w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
+        <p class="text-gray-600">正在查询习题，请稍候...</p>
+    </div>
+
+    <!-- 错误提示 -->
+    <div id="errorAlert" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6 flex items-center gap-2">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="errorMsg">查询失败，请重试</span>
+    </div>
+
+    <!-- 无结果提示 -->
+    <div id="noResult" class="hidden text-center py-12">
+        <i class="fas fa-search text-gray-300 text-5xl mb-4"></i>
+        <h3 class="text-xl font-medium text-gray-600 mb-2">暂无匹配习题</h3>
+        <p class="text-gray-500">请尝试选择其他知识点或题目类型</p>
+    </div>
+
+    <!-- 结果展示区域 -->
+    <div id="resultSection" class="hidden mb-8">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center">
+            <i class="fas fa-check-circle mr-2 text-green-500"></i> 查询结果（共 <span id="resultCount">0</span> 道题）
+        </h2>
+        <div id="resultList" class="space-y-6">
+            <!-- 习题卡片将动态渲染到这里 -->
+        </div>
+    </div>
+
+    <script>
+        // 接口地址：严格匹配提供的接口地址（注意是query-questions）
+        const API_URL = "/api/interaction/query-questions";
+        let errorTimer = null;
+
+        // 页面加载完成初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 绑定按钮事件
+            document.getElementById('queryBtn').addEventListener('click', queryQuestions);
+            document.getElementById('resetBtn').addEventListener('click', resetForm);
+
+            // 默认展开第一个知识点分组（仅左侧）
+            const firstGroupHeader = document.querySelector('.left-knowledge .group-header');
+            if (firstGroupHeader) toggleGroup(firstGroupHeader);
+        });
+
+        // 知识点分组折叠/展开（保持精准选择逻辑）
+        function toggleGroup(element) {
+            // 严格限定只操作当前分组的内容和图标
+            const currentGroup = element.closest('.knowledge-group');
+            if (!currentGroup) return;
+
+            const content = currentGroup.querySelector('.group-content');
+            const icon = element.querySelector('i');
+
+            // 切换显示状态
+            content.classList.toggle('show');
+
+            // 更新图标
+            if (content.classList.contains('show')) {
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+            } else {
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+            }
+        }
+
+        // 收集选中参数（严格匹配接口要求）
+        function getSelectedParams() {
+            // 收集所有选中的知识点（左右容器统一收集）
+            const knowledgeCheckboxes = document.querySelectorAll('.knowledge-checkbox:checked');
+            const knowledge_names = Array.from(knowledgeCheckboxes).map(cb => cb.value.trim());
+
+            // 收集题目类型
+            const typeCheckboxes = document.querySelectorAll('.type-checkbox:checked');
+            const question_types = Array.from(typeCheckboxes).map(cb => cb.value.trim());
+
+            return { knowledge_names, question_types };
+        }
+
+        // 表单验证
+        function validateForm(knowledge_names, question_types) {
+            if (knowledge_names.length === 0) {
+                showError('请至少选择1个知识点');
+                return false;
+            }
+            if (question_types.length === 0) {
+                showError('请至少选择1个题目类型');
+                return false;
+            }
+            return true;
+        }
+
+        // 显示错误提示
+        function showError(message) {
+            const errorAlert = document.getElementById('errorAlert');
+            const errorMsg = document.getElementById('errorMsg');
+
+            if (errorTimer) clearTimeout(errorTimer);
+            errorMsg.textContent = message;
+            errorAlert.classList.remove('hidden');
+
+            // 3秒后自动隐藏
+            errorTimer = setTimeout(() => {
+                errorAlert.classList.add('hidden');
+            }, 3000);
+        }
+
+        // 查询习题（严格匹配接口规范）
+        async function queryQuestions() {
+            hideAllSections();
+            document.getElementById('loading').classList.remove('hidden');
+
+            try {
+                const { knowledge_names, question_types } = getSelectedParams();
+                console.log('选中的知识点:', knowledge_names);
+                console.log('选中的题目类型:', question_types);
+
+                // 表单验证
+                if (!validateForm(knowledge_names, question_types)) {
+                    document.getElementById('loading').classList.add('hidden');
+                    return;
+                }
+
+                // 发送请求（严格匹配接口要求）
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json' // 必填请求头
+                    },
+                    body: JSON.stringify({
+                        knowledge_names: knowledge_names,
+                        question_types: question_types
+                    })
+                });
+
+                const result = await response.json();
+                console.log('后端返回的原始数据:', result);
+                document.getElementById('loading').classList.add('hidden');
+
+                // 处理不同响应状态
+                if (result.status === 'success') {
+                    const questions = result.data?.questions || [];
+                    console.log('待渲染的习题数据:', questions);
+
+                    if (questions.length > 0) {
+                        renderResult(questions);
+                    } else {
+                        document.getElementById('noResult').classList.remove('hidden');
+                    }
+                } else if (result.status === 'error') {
+                    // 处理不同错误类型
+                    if (result.message.includes('knowledge_name=')) {
+                        // 知识点不存在错误
+                        showError(result.message);
+                        document.getElementById('noResult').classList.remove('hidden');
+                    } else if (result.message.includes('请求参数错误')) {
+                        // 参数验证失败
+                        showError('请求参数错误：' + (result.errors?.join(', ') || '参数格式不正确'));
+                    } else {
+                        // 服务器异常
+                        showError(result.message || '服务器内部错误');
+                    }
+                }
+            } catch (error) {
+                document.getElementById('loading').classList.add('hidden');
+                showError('网络错误或接口不可用，请检查后端服务');
+                console.error('查询异常:', error);
+            }
+        }
+
+        // 渲染查询结果
+        function renderResult(questions) {
+            const resultList = document.getElementById('resultList');
+            const resultCount = document.getElementById('resultCount');
+
+            resultCount.textContent = questions.length;
+            resultList.innerHTML = '';
+
+            // 题型中文映射
+            const typeConfig = {
+                'sel': { name: '选择题', color: 'bg-blue-100 text-blue-800' },
+                'pro': { name: '编程题', color: 'bg-green-100 text-green-800' },
+                'ess': { name: '简答题', color: 'bg-purple-100 text-purple-800' },
+                'fil': { name: '填空题', color: 'bg-amber-100 text-amber-800' },
+                'rea': { name: '阅读题', color: 'bg-pink-100 text-pink-800' }
+            };
+
+            questions.forEach((question, index) => {
+                const type = question.question_type;
+                const typeInfo = typeConfig[type] || { name: '未知题型', color: 'bg-gray-100 text-gray-800' };
+                const questionCard = document.createElement('div');
+                questionCard.className = 'question-card bg-white rounded-xl shadow p-6';
+
+                // 通用标题区
+                let typeTagHtml = `<span class="type-tag ${typeInfo.color}">${typeInfo.name}</span>`;
+
+                questionCard.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">${index + 1}. ${question.name || '未命名题目'}</h3>
+                        ${typeTagHtml}
+                    </div>
+                `;
+
+                // 根据题型渲染不同内容
+                switch(type) {
+                    case 'sel': // 选择题
+                        renderChoiceQuestion(questionCard, question);
+                        break;
+                    case 'pro': // 编程题
+                        renderProgrammingQuestion(questionCard, question);
+                        break;
+                    case 'ess': // 简答题
+                        renderEssayQuestion(questionCard, question);
+                        break;
+                    case 'fil': // 填空题
+                        renderFillQuestion(questionCard, question);
+                        break;
+                    case 'rea': // 阅读题
+                        renderReadingQuestion(questionCard, question);
+                        break;
+                    default:
+                        renderDefaultQuestion(questionCard, question);
+                }
+
+                // 添加到结果列表
+                resultList.appendChild(questionCard);
+            });
+
+            // 显示结果区域
+            document.getElementById('resultSection').classList.remove('hidden');
+        }
+
+        // 渲染选择题
+        function renderChoiceQuestion(questionCard, question) {
+            // 题干区
+            const contentEl = document.createElement('div');
+            contentEl.className = 'mb-4 text-gray-700 text-content';
+            contentEl.innerHTML = `<strong>题干：</strong>${processTextWithNewlines(question.question_content || '暂无题干')}`;
+            questionCard.appendChild(contentEl);
+
+            // 选项区 - 处理竖线分隔的选项
+            if (question.question_content && question.question_content.includes('选项：')) {
+                const parts = question.question_content.split('选项：');
+                if (parts.length > 1) {
+                    const optionsText = parts[1];
+                    const optionParts = optionsText.split('|').filter(opt => opt.trim());
+
+                    if (optionParts.length > 0) {
+                        const optionContainer = document.createElement('div');
+                        optionContainer.className = 'option-container';
+
+                        const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                        optionParts.forEach((option, i) => {
+                            if (option.trim()) {
+                                const optionItem = document.createElement('div');
+                                optionItem.className = 'option-item px-4 py-3 rounded-lg border border-gray-200 text-content';
+
+                                // 处理选项格式
+                                let formattedOption = option.trim();
+                                if (formattedOption.includes(':')) {
+                                    const optionParts = formattedOption.split(':');
+                                    if (optionParts.length > 1) {
+                                        formattedOption = `<span class="font-semibold">${optionParts[0]}.</span> ${optionParts.slice(1).join(':')}`;
+                                    }
+                                } else {
+                                    formattedOption = `<span class="font-semibold">${letters[i]}.</span> ${formattedOption}`;
+                                }
+
+                                optionItem.innerHTML = `${processTextWithNewlines(formattedOption)}`;
+                                optionContainer.appendChild(optionItem);
+                            }
+                        });
+
+                        questionCard.appendChild(optionContainer);
+                    }
+                }
+            }
+
+            // 答案区
+            const answerEl = document.createElement('div');
+            answerEl.className = 'mb-4';
+            answerEl.innerHTML = `
+                <p class="answer-label mb-1">答案：</p>
+                <div class="answer-toggle flex items-center text-blue-600 cursor-pointer" onclick="toggleAnswer(this)">
+                    <i class="fas fa-chevron-down mr-1 text-sm"></i>
+                    <span>点击查看答案</span>
+                </div>
+                <div class="answer-content px-4 py-3 rounded-lg text-gray-800 text-content">
+                    ${processTextWithNewlines(question.answer || '暂无答案')}
+                </div>
+            `;
+            questionCard.appendChild(answerEl);
+
+            // 解析区
+            addExplanation(questionCard, question);
+        }
+
+        // 渲染编程题
+        function renderProgrammingQuestion(questionCard, question) {
+            // 题干区
+            const contentEl = document.createElement('div');
+            contentEl.className = 'mb-4 text-gray-700 text-content';
+            contentEl.innerHTML = `<strong>题目要求：</strong>${processTextWithNewlines(question.question_content || '暂无题干')}`;
+            questionCard.appendChild(contentEl);
+
+            // 答案区
+            const answerEl = document.createElement('div');
+            answerEl.className = 'mb-4';
+            answerEl.innerHTML = `
+                <p class="answer-label mb-1">参考代码：</p>
+                <div class="answer-toggle flex items-center text-blue-600 cursor-pointer" onclick="toggleAnswer(this)">
+                    <i class="fas fa-chevron-down mr-1 text-sm"></i>
+                    <span>点击查看答案</span>
+                </div>
+                <div class="answer-content px-4 py-3 rounded-lg text-gray-800 text-content">
+                    <pre class="whitespace-pre-wrap">${question.answer || '// 暂无参考代码'}</pre>
+                </div>
+            `;
+            questionCard.appendChild(answerEl);
+
+            // 解析区
+            addExplanation(questionCard, question);
+        }
+
+        // 渲染简答题
+        function renderEssayQuestion(questionCard, question) {
+            // 题干区
+            const contentEl = document.createElement('div');
+            contentEl.className = 'mb-4 text-gray-700 text-content';
+            contentEl.innerHTML = `<strong>问题：</strong>${processTextWithNewlines(question.question_content || '暂无题干')}`;
+            questionCard.appendChild(contentEl);
+
+            // 答案区
+            const answerEl = document.createElement('div');
+            answerEl.className = 'mb-4';
+            answerEl.innerHTML = `
+                <p class="answer-label mb-1">答案：</p>
+                <div class="answer-toggle flex items-center text-blue-600 cursor-pointer" onclick="toggleAnswer(this)">
+                    <i class="fas fa-chevron-down mr-1 text-sm"></i>
+                    <span>点击查看答案</span>
+                </div>
+                <div class="answer-content px-4 py-3 rounded-lg text-gray-800 text-content">
+                    ${processTextWithNewlines(question.answer || '暂无答案')}
+                </div>
+            `;
+            questionCard.appendChild(answerEl);
+
+            // 解析区
+            addExplanation(questionCard, question);
+        }
+
+        // 渲染填空题
+        function renderFillQuestion(questionCard, question) {
+            // 题干区
+            const contentEl = document.createElement('div');
+            contentEl.className = 'mb-4 text-gray-700 text-content';
+
+            let content = question.question_content || '暂无题干';
+            // 处理题干中的空白
+            content = content.replace(/____/g, '<span class="blank-answer">____</span>');
+
+            contentEl.innerHTML = `<strong>题目：</strong>${processTextWithNewlines(content)}`;
+            questionCard.appendChild(contentEl);
+
+            // 答案区 - 处理多个答案
+            const answerEl = document.createElement('div');
+            answerEl.className = 'blank-container';
+            answerEl.innerHTML = `
+                <p class="answer-label mb-2">答案：</p>
+                <div class="answer-toggle flex items-center text-blue-600 cursor-pointer" onclick="toggleAnswer(this)">
+                    <i class="fas fa-chevron-down mr-1 text-sm"></i>
+                    <span>点击查看答案</span>
+                </div>
+            `;
+
+            const blankContainer = document.createElement('div');
+            blankContainer.className = 'answer-content space-y-2 px-4 py-3 rounded-lg text-gray-800';
+
+            const answers = (question.answer || '').split('；').filter(a => a.trim());
+            answers.forEach((answer, index) => {
+                const blankItem = document.createElement('div');
+                blankItem.className = 'blank-item text-content';
+                blankItem.innerHTML = `
+                    <span class="blank-number">(${index + 1})</span>
+                    <span class="blank-answer">${processTextWithNewlines(answer.trim())}</span>
+                `;
+                blankContainer.appendChild(blankItem);
+            });
+
+            if (answers.length === 0) {
+                blankContainer.innerHTML = '<p class="text-gray-500">暂无答案</p>';
+            }
+
+            answerEl.appendChild(blankContainer);
+            questionCard.appendChild(answerEl);
+
+            // 解析区
+            addExplanation(questionCard, question);
+        }
+
+        // 渲染阅读题
+        function renderReadingQuestion(questionCard, question) {
+            // 阅读材料区
+            const materialEl = document.createElement('div');
+            materialEl.className = 'reading-material text-content';
+
+            let content = question.question_content || '暂无阅读材料';
+            // 尝试分割阅读材料和问题
+            const parts = content.split('问题：');
+
+            if (parts.length > 1) {
+                materialEl.innerHTML = `
+                    <p class="font-medium text-gray-600 mb-2">阅读材料：</p>
+                    ${processTextWithNewlines(parts[0])}
+                `;
+                questionCard.appendChild(materialEl);
+
+                // 问题区
+                const questionEl = document.createElement('div');
+                questionEl.className = 'mb-4 text-gray-700 text-content';
+                questionEl.innerHTML = `<strong>问题：</strong>${processTextWithNewlines(parts[1])}`;
+                questionCard.appendChild(questionEl);
+            } else {
+                materialEl.innerHTML = `
+                    <p class="font-medium text-gray-600 mb-2">阅读材料：</p>
+                    ${processTextWithNewlines(content)}
+                `;
+                questionCard.appendChild(materialEl);
+            }
+
+            // 答案区
+            const answerEl = document.createElement('div');
+            answerEl.className = 'mb-4';
+            answerEl.innerHTML = `
+                <p class="answer-label mb-1">答案：</p>
+                <div class="answer-toggle flex items-center text-blue-600 cursor-pointer" onclick="toggleAnswer(this)">
+                    <i class="fas fa-chevron-down mr-1 text-sm"></i>
+                    <span>点击查看答案</span>
+                </div>
+                <div class="answer-content px-4 py-3 rounded-lg text-gray-800 text-content">
+                    ${processTextWithNewlines(question.answer || '暂无答案')}
+                </div>
+            `;
+            questionCard.appendChild(answerEl);
+
+            // 解析区
+            addExplanation(questionCard, question);
+        }
+
+        // 渲染默认题型
+        function renderDefaultQuestion(questionCard, question) {
+            // 题干区
+            const contentEl = document.createElement('div');
+            contentEl.className = 'mb-4 text-gray-700 text-content';
+            contentEl.innerHTML = `<strong>题干：</strong>${processTextWithNewlines(question.question_content || '暂无题干')}`;
+            questionCard.appendChild(contentEl);
+
+            // 答案区
+            const answerEl = document.createElement('div');
+            answerEl.className = 'mb-4';
+            answerEl.innerHTML = `
+                <p class="answer-label mb-1">答案：</p>
+                <div class="answer-toggle flex items-center text-blue-600 cursor-pointer" onclick="toggleAnswer(this)">
+                    <i class="fas fa-chevron-down mr-1 text-sm"></i>
+                    <span>点击查看答案</span>
+                </div>
+                <div class="answer-content px-4 py-3 rounded-lg text-gray-800 text-content">
+                    ${processTextWithNewlines(question.answer || '暂无答案')}
+                </div>
+            `;
+            questionCard.appendChild(answerEl);
+
+            // 解析区
+            addExplanation(questionCard, question);
+        }
+
+        // 添加解析区域
+        function addExplanation(questionCard, question) {
+            const explanationEl = document.createElement('div');
+            let explanationContent = question.explanation || '暂无解析';
+
+            explanationEl.innerHTML = `
+                <div class="explanation-toggle flex items-center text-blue-600 cursor-pointer" onclick="toggleExplanation(this)">
+                    <i class="fas fa-chevron-down mr-1 text-sm"></i>
+                    <span>点击展开解析</span>
+                </div>
+                <div class="explanation-content mt-2 bg-gray-50 px-4 py-3 rounded-lg text-gray-700 text-content">
+                    <p class="explanation-label mb-1">解析：</p>
+                    ${processTextWithNewlines(explanationContent)}
+                </div>
+            `;
+            questionCard.appendChild(explanationEl);
+        }
+
+        // 处理文本中的换行符
+        function processTextWithNewlines(text) {
+            if (!text) return '';
+            // 先处理转义的换行符 \n
+            let processedText = text.replace(/\\n/g, '\n');
+            // 再将换行符替换为HTML换行标签
+            processedText = processedText.replace(/\n/g, '<br>');
+            return processedText;
+        }
+
+        // 解析折叠/展开
+        function toggleExplanation(element) {
+            const content = element.nextElementSibling;
+            const icon = element.querySelector('i');
+            const text = element.querySelector('span');
+
+            content.classList.toggle('show');
+            if (content.classList.contains('show')) {
+                content.style.maxHeight = content.scrollHeight + 'px';
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+                text.textContent = '点击收起解析';
+            } else {
+                content.style.maxHeight = '0';
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+                text.textContent = '点击展开解析';
+            }
+        }
+
+        // 答案折叠/展开
+        function toggleAnswer(element) {
+            const content = element.nextElementSibling;
+            const icon = element.querySelector('i');
+            const text = element.querySelector('span');
+
+            content.classList.toggle('show');
+            if (content.classList.contains('show')) {
+                content.style.maxHeight = content.scrollHeight + 'px';
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+                text.textContent = '点击收起答案';
+            } else {
+                content.style.maxHeight = '0';
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+                text.textContent = '点击查看答案';
+            }
+        }
+
+        // 重置表单
+        function resetForm() {
+            // 取消所有勾选
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+            });
+            // 隐藏所有状态区域
+            hideAllSections();
+            // 折叠所有知识点分组
+            document.querySelectorAll('.group-content').forEach(content => {
+                content.classList.remove('show');
+                content.style.maxHeight = '0';
+                const icon = content.previousElementSibling.querySelector('i');
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+            });
+            // 清除错误定时器
+            if (errorTimer) clearTimeout(errorTimer);
+        }
+
+        // 隐藏所有状态区域
+        function hideAllSections() {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('errorAlert').classList.add('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('noResult').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

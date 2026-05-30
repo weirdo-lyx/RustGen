@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史查询记录</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/history.css') }}">
+    <script src="{{ url_for('static', filename='js/history.js') }}"></script>
+</head>
+<body>
+    <!-- 隐藏字段：存储当前登录用户ID -->
+    <input type="hidden" id="loginUserId" value="{{ user.user_id }}">
+
+    <!-- 标题区域：标题+返回按钮 -->
+    <div class="page-header">
+        <h1>历史查询知识点统计</h1>
+        <button class="back-btn" onclick="window.location.href='/dashboard'">
+            <i class="fas fa-arrow-left"></i> 返回首页
+        </button>
+    </div>
+
+    <!-- 时间粒度选择器 -->
+    <div class="time-filter">
+        <label for="durationSelect">时间粒度：</label>
+        <select id="durationSelect">
+            <option value="3">3天</option>
+            <option value="7" selected>7天</option>
+            <option value="30">30天</option>
+        </select>
+    </div>
+
+    <!-- 胶囊容器（展示历史知识点） -->
+    <div id="capsuleContainer" class="capsule-container"></div>
+
+    <!-- 空数据/错误提示 -->
+    <div id="emptyTip" class="empty-tip" style="display: none;"></div>
+</body>
+</html>

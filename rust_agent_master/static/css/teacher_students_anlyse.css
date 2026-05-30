@@ -1,0 +1,376 @@
+.student-management-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.student-management-header h2 {
+    margin: 0;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+#searchInput {
+    min-width: 200px;
+}
+
+.class-list-container {
+    margin-bottom: 20px;
+}
+
+.class-card {
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.class-header {
+    background-color: var(--bg-color);
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.class-header h3 {
+    margin: 0;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.2rem;
+}
+
+.class-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.invite-code-inline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--light-text);
+    font-size: 0.9rem;
+}
+
+.invite-code-inline strong {
+    color: var(--text-color);
+    letter-spacing: 0.02em;
+}
+
+.tiny-btn {
+    padding: 4px 8px;
+    font-size: 0.78rem;
+}
+
+.class-student-count {
+    color: var(--light-text);
+    font-size: 0.9rem;
+}
+
+.student-list-container {
+    overflow: hidden;
+}
+
+.student-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.student-table th,
+.student-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.student-table th {
+    background-color: var(--bg-color);
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.student-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* 滚动加载相关样式 */
+.loading-spinner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px;
+    color: var(--text-color);
+}
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.badge.very-active {
+    background-color: #28a745;
+    color: white;
+}
+
+.badge.active {
+    background-color: #20c997;
+    color: white;
+}
+
+.badge.normal {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.badge.inactive {
+    background-color: #6c757d;
+    color: white;
+}
+
+.badge.very-inactive {
+    background-color: #dc3545;
+    color: white;
+}
+
+.small-btn {
+    padding: 4px 8px;
+    font-size: 0.8rem;
+    margin: 2px;
+}
+
+.action-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* 模态对话框样式 */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(3px);
+}
+
+.modal-content {
+    background-color: var(--card-bg);
+    margin: 10% auto;
+    padding: 0;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-hover);
+    width: 90%;
+    max-width: 500px;
+    animation: modalFadeIn 0.3s ease-out;
+}
+
+@keyframes modalFadeIn {
+    from { transform: translateY(-50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.close-modal {
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    color: var(--light-text);
+    transition: var(--transition);
+}
+
+.close-modal:hover {
+    color: var(--accent-color);
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: var(--text-color);
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: var(--transition);
+    background-color: var(--card-bg);
+    box-sizing: border-box;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.form-text {
+    display: block;
+    margin-top: 5px;
+    font-size: 0.85rem;
+    color: var(--light-text);
+}
+
+.modal-footer {
+    padding: 20px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.cancel-btn {
+    background-color: var(--light-text);
+}
+
+.cancel-btn:hover {
+    background-color: #5a6268;
+}
+
+/* 邀请码展示模态对话框样式 */
+.invite-code-container {
+    text-align: center;
+}
+
+.invite-code-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 20px 0;
+    padding: 20px;
+    background-color: var(--bg-color);
+    border-radius: 8px;
+    border: 2px dashed var(--primary-color);
+}
+
+.invite-code {
+    font-family: 'Courier New', monospace;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--primary-color);
+    letter-spacing: 2px;
+    padding: 10px 15px;
+    background-color: white;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+}
+
+.copy-btn {
+    white-space: nowrap;
+}
+
+.invite-code-info {
+    text-align: left;
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #fff8e1;
+    border-radius: 8px;
+    border-left: 4px solid #ffc107;
+}
+
+.invite-code-info p {
+    margin: 10px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.invite-code-info i {
+    color: #ff9800;
+    margin-top: 3px;
+}
+
+@media (max-width: 900px) {
+    .controls {
+        width: 100%;
+    }
+    .student-management-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    #searchInput {
+        min-width: auto;
+    }
+    .class-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .student-table, .student-table thead, .student-table tbody, .student-table th, .student-table td, .student-table tr {
+        display: block;
+    }
+    .student-table thead tr {
+        position: absolute;
+        top: -9999px;
+        left: -9999px;
+    }
+    .student-table tr {
+        border: 1px solid var(--border-color);
+        margin-bottom: 10px;
+        padding: 10px;
+        border-radius: 8px;
+    }
+    .student-table td {
+        border: none;
+        position: relative;
+        padding-left: 50% !important; /* 为标签留出空间 */
+        text-align: right;
+    }
+    .student-table td:before {
+        content: attr(data-label) ": ";
+        position: absolute;
+        left: 15px;
+        font-weight: bold;
+        color: var(--text-color);
+    }
+}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教师仪表盘 - Rust教学管理平台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher_layout_global.css') }}"> <!-- 引入通用布局CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher_index.css') }}"> <!-- 引入仪表盘特有CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="container">
+    <!-- 用户数据隐藏元素 -->
+    <input type="hidden" id="currentUserId" value="{{ user.user_id }}">
+    <input type="hidden" id="currentUserRole" value="{{ user.user_role }}">
+    <input type="hidden" id="currentUserName" value="{{ user.user_name }}">
+    
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="header">
+            <h1><i class="fas fa-graduation-cap"></i> 教学管理平台</h1>
+            <p>教师端</p>
+        </div>
+
+        <div class="user-info">
+            <label>当前用户</label>
+            <div class="current-user">
+                <strong id="currentTeacherName">{{ user.user_name }}</strong>
+                <span class="user-role">教师</span>
+            </div>
+            <div class="user-status">
+                <span class="status-dot online"></span>
+                <span>在线</span>
+            </div>
+            <div class="login-total-card">
+                <span class="login-total-label">累计登录人次</span>
+                <strong class="login-total-value">{{ user.login_total_count or 0 }}</strong>
+            </div>
+            <button class="action-btn logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <h3><i class="fas fa-tachometer-alt"></i> 仪表盘</h3>
+            <a href="/teacher/dashboard" class="nav-link active"><i class="fas fa-home"></i> 概览</a>
+            <a href="/teacher/students_analyse" class="nav-link"><i class="fas fa-users"></i> 学生管理</a>
+            <a href="/teacher/class_analyse" class="nav-link"><i class="fas fa-chart-line"></i> 班级分析</a>
+            <a href="/teacher/content" class="nav-link"><i class="fas fa-book"></i> 内容管理</a>
+        </nav>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <div class="dashboard-header">
+            <h2><i class="fas fa-tachometer-alt"></i> 教学概览</h2>
+            <p>欢迎回来, {{ user.user_name }}！ </p>
+        </div>
+
+        <div class="dashboard-kpis">
+            <div class="kpi-card">
+                <div class="kpi-icon bg-blue"><i class="fas fa-user-graduate"></i></div>
+                <div class="kpi-details">
+                    <h3 id="totalStudents">0</h3>
+                    <p>总学生数</p>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon bg-purple"><i class="fas fa-chalkboard-teacher"></i></div>
+                <div class="kpi-details">
+                    <h3 id="totalClasses">0</h3>
+                    <p>总班级数</p>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon bg-green"><i class="fas fa-comments"></i></div>
+                <div class="kpi-details">
+                    <h3 id="totalQuestions">0</h3>
+                    <p>总提问数</p>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon bg-orange"><i class="fas fa-user-check"></i></div>
+                <div class="kpi-details">
+                    <h3 id="activeStudents">0</h3>
+                    <p>本周活跃</p>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon bg-red"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="kpi-details">
+                    <h3 id="pendingIssues">0</h3>
+                    <p>待处理问题</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-charts">
+            <div class="chart-container">
+                <h3><i class="fas fa-chart-bar"></i> 本周活跃度趋势</h3>
+                <canvas id="activityChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3><i class="fas fa-question-circle"></i> 问题类型分布</h3>
+                <canvas id="questionTypeChart"></canvas>
+            </div>
+        </div>
+
+        <div class="dashboard-recent">
+            <h3><i class="fas fa-history"></i> 最近活动</h3>
+            <div class="recent-activity-list" id="recentActivityList">
+                <!-- 动态加载最近活动列表 -->
+                <div class="activity-item">
+                    <span class="activity-time">10:30 AM</span>
+                    <span class="activity-desc">学生 李四 (计算机科学 2021级) 提问了 "Rust 中的生命周期如何工作？"</span>
+                </div>
+                <div class="activity-item">
+                    <span class="activity-time">09:45 AM</span>
+                    <span class="activity-desc">系统：知识库 "所有权" 条目已更新。</span>
+                </div>
+                <!-- 更多活动项... -->
+            </div>
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/teacher_dashboard.js') }}"></script> <!-- 引入仪表盘特有JS -->
+</body>
+</html>

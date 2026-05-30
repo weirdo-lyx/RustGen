@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班级分析 - Rust教学管理平台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher_layout_global.css') }}"> <!-- 引入通用布局CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher_class_analyse.css') }}"> <!-- 引入班级分析特有CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Chart.js 用于图表 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+<body>
+<div class="container">
+    <!-- 侧边栏 -->
+     <!-- 用户数据隐藏元素 -->
+    <input type="hidden" id="currentUserId" value="{{ user.user_id }}">
+    <input type="hidden" id="currentUserRole" value="{{ user.user_role }}">
+    <input type="hidden" id="currentUserName" value="{{ user.user_name }}">
+
+    <div class="sidebar">
+        <div class="header">
+            <h1><i class="fas fa-graduation-cap"></i> 教学管理平台</h1>
+            <p>教师端</p>
+        </div>
+
+        <div class="user-info">
+            <label>当前用户</label>
+            <div class="current-user">
+                <strong id="currentTeacherName">{{ user.user_name }}</strong>
+                <span class="user-role">教师</span>
+            </div>
+            <div class="user-status">
+                <span class="status-dot online"></span>
+                <span>在线</span>
+            </div>
+            <button class="action-btn logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <h3><i class="fas fa-tachometer-alt"></i> 仪表盘</h3>
+            <a href="/teacher/dashboard" class="nav-link"><i class="fas fa-home"></i> 概览</a>
+            <a href="/teacher/students_analyse" class="nav-link"><i class="fas fa-users"></i> 学生管理</a>
+            <a href="/teacher/class_analyse" class="nav-link active"><i class="fas fa-chart-bar"></i> 班级分析</a>
+            <a href="/teacher/content" class="nav-link"><i class="fas fa-book"></i> 内容管理</a>
+        </nav>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <div class="analytics-header">
+            <h2><i class="fas fa-chart-bar"></i> 班级分析</h2>
+            <div class="filters">
+                <!-- 班级选择器 (多选) -->
+                <select id="classSelect" class="select2-no-checkbox" multiple size="1">
+                    <option value="ALL" data-all-select="true">全部班级</option>
+                    <option value="cs2021" selected>计算机科学 2021级</option>
+                    <option value="se2022">软件工程 2022级</option>
+                    <option value="ee2023">电子工程 2023级</option>
+                </select>
+                <select id="timeRangeSelect">
+                    <option>最近7天</option>
+                    <option>最近30天</option>
+                    <option>最近90天</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="analytics-kpis">
+            <!-- 班级概览KPI -->
+            <div class="kpi-card">
+                <div class="kpi-icon bg-blue"><i class="fas fa-users"></i></div>
+                <div class="kpi-details">
+                    <h3 id="totalClassesKpi">0</h3>
+                    <p>所选班级数</p>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon bg-green"><i class="fas fa-user-graduate"></i></div>
+                <div class="kpi-details">
+                    <h3 id="totalStudentsKpi">0</h3>
+                    <p>总学生数</p>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon bg-orange"><i class="fas fa-comments"></i></div>
+                <div class="kpi-details">
+                    <h3 id="totalQuestionsKpi">0</h3>
+                    <p>总提问数</p>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon bg-purple"><i class="fas fa-chart-line"></i></div>
+                <div class="kpi-details">
+                    <h3 id="avgEngagementKpi">0%</h3>
+                    <p>平均活跃度</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-charts">
+            <!-- 班级活跃度趋势 -->
+            <div class="chart-container">
+                <h3><i class="fas fa-chart-line"></i> 班级活跃度趋势</h3>
+                <canvas id="classActivityChart"></canvas>
+            </div>
+            <!-- 班级知识点疑难分布 -->
+            <div class="chart-container">
+                <h3><i class="fas fa-graduation-cap"></i> 班级知识点疑难分布</h3>
+                <canvas id="classKnowledgeChart"></canvas>
+            </div>
+            <!-- 班级问题类型分布 -->
+            <div class="chart-container">
+                <h3><i class="fas fa-question-circle"></i> 班级问题类型分布</h3>
+                <canvas id="classQuestionTypeChart"></canvas>
+            </div>
+            <!-- 班级学生活跃度分布 -->
+            <div class="chart-container">
+                <h3><i class="fas fa-user-check"></i> 学生活跃度分布 (所选班级)</h3>
+                <canvas id="studentEngagementChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 班级详细数据表格 (可选) -->
+        <div class="analytics-details">
+            <h3><i class="fas fa-table"></i> 班级详细数据</h3>
+            <div class="class-data-table-container">
+                <table class="class-data-table">
+                    <thead>
+                    <tr>
+                        <th>班级名称</th>
+                        <th>学生数</th>
+                        <th>提问总数</th>
+                        <th>平均活跃度 (%)</th>
+                        <th>高频疑难知识点</th>
+                        <th>低频疑难知识点</th>
+                    </tr>
+                    </thead>
+                    <tbody id="classDataTableBody">
+                    <!-- 动态加载班级数据 -->
+                    <tr>
+                        <td>计算机科学 2021级</td>
+                        <td>30</td>
+                        <td>450</td>
+                        <td>85.5</td>
+                        <td>所有权</td>
+                        <td>生命周期</td>
+                    </tr>
+                    <tr>
+                        <td>软件工程 2022级</td>
+                        <td>25</td>
+                        <td>320</td>
+                        <td>78.2</td>
+                        <td>生命周期</td>
+                        <td>错误处理</td>
+                    </tr>
+                    <!-- 更多班级行... -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="analytics-details">
+            <h3><i class="fas fa-graduation-cap"></i> 知识点学习困难度分析</h3>
+            <div class="class-data-table-container">
+                <table class="class-data-table">
+                    <thead>
+                    <tr>
+                        <th>知识点</th>
+                        <th>疑难指数</th>
+                        <th>疑难等级</th>
+                        <th>提问次数</th>
+                        <th>练习次数</th>
+                        <th>错误次数</th>
+                        <th>错误率</th>
+                    </tr>
+                    </thead>
+                    <tbody id="learningReportTableBody">
+                    <tr><td colspan="7">请选择班级后加载知识点疑难分析</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="analytics-details">
+            <h3><i class="fas fa-exclamation-triangle"></i> 高风险学生预警</h3>
+            <div class="class-data-table-container">
+                <table class="class-data-table">
+                    <thead>
+                    <tr>
+                        <th>学生</th>
+                        <th>风险分</th>
+                        <th>风险等级</th>
+                        <th>最近登录</th>
+                        <th>代码均分</th>
+                        <th>预警原因</th>
+                    </tr>
+                    </thead>
+                    <tbody id="riskStudentsTableBody">
+                    <tr><td colspan="6">请选择班级后加载风险预警</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="analytics-details">
+            <h3><i class="fas fa-lightbulb"></i> 共性问题汇总</h3>
+            <div id="commonIssuesPanel" class="class-data-table-container">
+                <p>请选择班级后加载共性问题。</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/teacher_class_analytics.js') }}"></script> <!-- 引入班级分析特有JS -->
+</body>
+</html>

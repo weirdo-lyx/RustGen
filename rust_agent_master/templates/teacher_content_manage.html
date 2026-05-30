@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>内容管理 - Rust教学管理平台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher_layout_global.css') }}"> <!-- 引入通用布局CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher_content_manage.css') }}"> <!-- 引入内容管理特有CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+<div class="container">
+    <!-- 侧边栏 -->
+     <!-- 用户数据隐藏元素 -->
+    <input type="hidden" id="currentUserId" value="{{ user.user_id }}">
+    <input type="hidden" id="currentUserRole" value="{{ user.user_role }}">
+    <input type="hidden" id="currentUserName" value="{{ user.user_name }}">
+
+    <div class="sidebar">
+        <div class="header">
+            <h1><i class="fas fa-graduation-cap"></i> 教学管理平台</h1>
+            <p>教师端</p>
+        </div>
+
+        <div class="user-info">
+            <label>当前用户</label>
+            <div class="current-user">
+                <strong id="currentTeacherName">{{ user.user_name }}</strong>
+                <span class="user-role">教师</span>
+            </div>
+            <div class="user-status">
+                <span class="status-dot online"></span>
+                <span>在线</span>
+            </div>
+            <button class="action-btn logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <h3><i class="fas fa-tachometer-alt"></i> 仪表盘</h3>
+            <a href="/teacher/dashboard" class="nav-link"><i class="fas fa-home"></i> 概览</a>
+            <a href="/teacher/students_analyse" class="nav-link"><i class="fas fa-users"></i> 学生管理</a>
+            <a href="/teacher/class_analyse" class="nav-link"><i class="fas fa-chart-line"></i> 班级分析</a>
+            <a href="/teacher/content" class="nav-link active"><i class="fas fa-book"></i> 内容管理</a>
+        </nav>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <div class="content-management-header">
+            <h2><i class="fas fa-book"></i> 题目内容管理</h2>
+            <div class="controls">
+                <input type="text" id="searchInput" placeholder="搜索题目...">
+                <button class="action-btn" id="addQuestionBtn"><i class="fas fa-plus"></i> 添加题目</button>
+            </div>
+        </div>
+
+        <!-- 题目列表容器 -->
+        <div class="content-card">
+           <div class="questions-filter">
+                <button class="action-btn" id="allKnowledgePointsBtn">全部知识点</button>
+                <!-- 删除了原有的两个<select>元素 -->
+            </div>
+
+            <div class="questions-table-container">
+                <table class="questions-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>知识点</th>
+                            <th>题型</th>
+                            <th>问题</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="questionsTableBody">
+                        <!-- 动态加载题目列表 -->
+                        <!-- 示例数据 -->
+                        <tr>
+                            <td>1</td>
+                            <td>所有权</td>
+                            <td>选择题</td>
+                            <td>Rust中的所有权概念是什么？</td>
+                            <td>
+                                <button class="action-btn small-btn edit-btn" data-id="1"><i class="fas fa-edit"></i> 编辑</button>
+                                <button class="action-btn small-btn delete-btn" data-id="1"><i class="fas fa-trash"></i> 删除</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>生命周期</td>
+                            <td>简答题</td>
+                            <td>如何理解Rust的生命周期参数？</td>
+                            <td>
+                                <button class="action-btn small-btn edit-btn" data-id="2"><i class="fas fa-edit"></i> 编辑</button>
+                                <button class="action-btn small-btn delete-btn" data-id="2"><i class="fas fa-trash"></i> 删除</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button class="action-btn"><i class="fas fa-chevron-left"></i></button>
+                <span>1 / 3</span>
+                <button class="action-btn"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 添加/编辑题目模态框 -->
+<div id="questionModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">添加题目</h3>
+            <span class="close">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="questionForm">
+                <input type="hidden" id="questionId">
+                <div class="form-group">
+                    <label for="knowledgePointId">知识点:</label>
+                    <select id="knowledgePointId" required>
+                        <option value="">请选择知识点</option>
+                        <option value="1">所有权</option>
+                        <option value="2">生命周期</option>
+                        <option value="3">特征</option>
+                        <option value="4">并发</option>
+                        <option value="5">错误处理</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="questionType">题型:</label>
+                    <select id="questionType" required>
+                        <option value="">请选择题型</option>
+                        <option value="choice">选择题</option>
+                        <option value="reading">阅读题</option>
+                        <option value="fill_blank">填空题</option>
+                        <option value="short_answer">简答题</option>
+                        <option value="programming">编程题</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="questionContent">问题:</label>
+                    <textarea id="questionContent" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="questionAnswer">答案:</label>
+                    <textarea id="questionAnswer" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="questionAnalysis">解析:</label>
+                    <textarea id="questionAnalysis" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="action-btn"><i class="fas fa-save"></i> 保存</button>
+                    <button type="button" class="action-btn cancel-btn"><i class="fas fa-times"></i> 取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/teacher_content_manage.js') }}"></script>
+</body>
+</html>

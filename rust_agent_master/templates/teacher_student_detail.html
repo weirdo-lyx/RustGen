@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生详情 - Rust教学管理平台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher_layout_global.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher_student_detail.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modal.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+<div class="container">
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="header">
+            <h1><i class="fas fa-graduation-cap"></i> 教学管理平台</h1>
+            <p>教师端</p>
+        </div>
+
+        <div class="user-info">
+            <label>当前用户</label>
+            <div class="current-user">
+                <strong id="currentTeacherName">{{ user.user_name }}</strong>
+                <span class="user-role">教师</span>
+            </div>
+            <div class="user-status">
+                <span class="status-dot online"></span>
+                <span>在线</span>
+            </div>
+            <button class="action-btn logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <h3><i class="fas fa-tachometer-alt"></i> 仪表盘</h3>
+            <a href="/teacher/dashboard" class="nav-link"><i class="fas fa-home"></i> 概览</a>
+            <a href="/teacher/students_analyse" class="nav-link active"><i class="fas fa-users"></i> 学生管理</a>
+            <a href="/teacher/class_analyse" class="nav-link"><i class="fas fa-chart-line"></i> 班级分析</a>
+            <a href="/teacher/content" class="nav-link"><i class="fas fa-book"></i> 内容管理</a>
+        </nav>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <div class="student-detail-header">
+            <div class="breadcrumb">
+                <a href="/teacher/students_analyse" class="breadcrumb-link"><i class="fas fa-users"></i> 学生管理</a>
+                <span class="breadcrumb-separator">></span>
+                <span class="breadcrumb-current">学生详情</span>
+            </div>
+            <h2><i class="fas fa-user-graduate"></i> <span id="studentName">学生详情</span></h2>
+        </div>
+
+        <!-- 学生基本信息 -->
+        <div class="student-basic-info">
+            <div class="info-card">
+                <h3><i class="fas fa-id-card"></i> 基本信息</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>学号:</label>
+                        <span id="studentNo">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>姓名:</label>
+                        <span id="studentNameDetail">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>班级:</label>
+                        <span id="studentClass">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>加入时间:</label>
+                        <span id="joinTime">-</span>
+                    </div>
+                </div>
+                <div class="student-actions">
+                    <a href="#" class="action-btn report-btn" id="viewStudyReportBtn">
+                        <i class="fas fa-chart-line"></i> 查看学习报告
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 选项卡导航 -->
+            <div class="tabs-container">
+                <div class="tabs-nav">
+
+                    <button class="tab-btn active" data-tab="knowledge-stats">
+                        <i class="fas fa-question-circle"></i> 知识点提问统计
+                    </button>
+                    <button class="tab-btn" data-tab="practice-records">
+                        <i class="fas fa-code"></i> 做题记录
+                    </button>
+                    <button class="tab-btn" data-tab="code-evaluation">
+                        <i class="fas fa-chart-bar"></i> 代码评估报告
+                    </button>
+
+                </div>
+ 
+            <!-- 知识点提问统计 -->
+            <div class="tab-content active" id="knowledge-stats-tab">
+                <div class="knowledge-stats-container">
+                    <div class="knowledge-stats-header">
+                        <h3><i class="fas fa-question-circle"></i> 知识点提问统计</h3>
+                        <div class="stats-controls">
+                            <select id="knowledgeTimeRange">
+                                <option value="7">最近7天</option>
+                                <option value="30" selected>最近30天</option>
+                                <option value="90">最近90天</option>
+                                <option value="all">全部时间</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="knowledge-stats-list" id="knowledgeStatsList">
+                        <!-- 知识点统计将通过JavaScript动态加载 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 做题记录 -->
+            <div class="tab-content" id="practice-records-tab">
+                <div class="practice-records-container">
+                    <div class="practice-records-header">
+                        <h3><i class="fas fa-code"></i> 做题记录</h3>
+                        <div class="records-controls">
+                            <select id="practiceTimeRange">
+                                <option value="7">最近7天</option>
+                                <option value="30" selected>最近30天</option>
+                                <option value="90">最近90天</option>
+                                <option value="all">全部时间</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="practice-records-list" id="practiceRecordsList">
+                        <!-- 做题记录将通过JavaScript动态加载 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 代码评估报告 -->
+            <div class="tab-content" id="code-evaluation-tab">
+                <div class="code-evaluation-container">
+                    <div class="code-evaluation-header">
+                        <h3><i class="fas fa-chart-bar"></i> 代码评估报告</h3>
+                        <div class="evaluation-controls">
+                            <select id="evaluationTimeRange">
+                                <option value="7">最近7天</option>
+                                <option value="30" selected>最近30天</option>
+                                <option value="90">最近90天</option>
+                                <option value="all">全部时间</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="code-evaluation-list" id="codeEvaluationList">
+                        <!-- 代码评估报告将通过JavaScript动态加载 -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/teacher_student_detail.js') }}"></script>
+</body>
+</html>

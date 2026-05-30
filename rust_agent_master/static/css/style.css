@@ -1,0 +1,1399 @@
+/* 全局样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-color: #3498db;
+    --secondary-color: #2ecc71;
+    --accent-color: #e74c3c;
+    --text-color: #2c3e50;
+    --light-text: #7f8c8d;
+    --bg-color: #f8f9fa;
+    --card-bg: #ffffff;
+    --border-color: #ecf0f1;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --shadow-hover: 0 8px 15px rgba(0, 0, 0, 0.15);
+    --border-radius: 12px;
+    --transition: all 0.3s ease;
+}
+
+body, html {
+    height: 100%;
+    width: 100%;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #f0f0f0;
+    min-height: 100vh;
+    color: var(--text-color);
+    line-height: 1.6;
+}
+
+/* 容器布局 */
+.container {
+    max-width: none;
+    width: 100vw;
+    min-height: 100vh;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 头部样式 */
+.header {
+    text-align: center;
+    margin-bottom: 30px;
+    animation: fadeInDown 0.8s ease;
+}
+
+.header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1976d2;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.header p {
+    font-size: 1.1rem;
+    color: #1976d2;
+    font-weight: 300;
+}
+
+/* 主要内容区域 */
+.main-content {
+    display: flex;
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 0;
+}
+
+/* 侧边栏 */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 270px;
+    z-index: 100;
+    height: 100vh;
+    overflow-y: auto;
+    border-radius: 0;
+    box-shadow: var(--shadow);
+    background: var(--card-bg);
+    padding: 25px 20px 25px 20px;
+}
+
+.sidebar h3 {
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    font-size: 1.3rem;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 10px;
+}
+
+.sidebar-actions {
+    margin-top: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.action-btn {
+    padding: 10px 15px;
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-color);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.action-btn:hover {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+/* 用户信息 */
+.user-info {
+    margin-bottom: 25px;
+}
+
+.user-info label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: var(--text-color);
+}
+
+.current-user {
+    background: var(--bg-color);
+    padding: 12px 15px;
+    border-radius: 8px;
+    border: 2px solid var(--border-color);
+    margin-bottom: 15px;
+}
+
+.current-user strong {
+    display: block;
+    color: var(--primary-color);
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+}
+
+.user-role {
+    background: var(--primary-color);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.user-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: var(--light-text);
+}
+
+.login-total-card {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(52, 152, 219, 0.12), rgba(46, 204, 113, 0.12));
+    border: 1px solid rgba(52, 152, 219, 0.2);
+}
+
+.login-total-label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--light-text);
+    margin-bottom: 4px;
+}
+
+.login-total-value {
+    display: block;
+    font-size: 1.5rem;
+    color: var(--primary-color);
+    line-height: 1.2;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--light-text);
+}
+
+.status-dot.online {
+    background: var(--secondary-color);
+    box-shadow: 0 0 0 2px rgba(46, 204, 113, 0.2);
+}
+
+.user-info input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: var(--transition);
+}
+
+.user-info input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.user-actions {
+    margin-bottom: 25px;
+}
+
+.logout-btn {
+    background: var(--accent-color) !important;
+    color: white !important;
+    border-color: var(--accent-color) !important;
+}
+
+.logout-btn:hover {
+    background: #c0392b !important;
+    border-color: #c0392b !important;
+}
+
+/* 模型选择器 */
+.model-selector {
+    margin-bottom: 25px;
+    padding: 15px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+}
+
+.model-selector h4 {
+    margin-bottom: 15px;
+    color: var(--text-color);
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.model-selector h4 i {
+    color: var(--primary-color);
+}
+
+.model-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.model-option {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    background: white;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+}
+
+.model-option:hover {
+    border-color: var(--primary-color);
+    background: #f0f7ff;
+    transform: translateX(3px);
+    box-shadow: 0 2px 8px rgba(52, 152, 219, 0.15);
+}
+
+.model-option input[type="radio"] {
+    margin-right: 12px;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--primary-color);
+}
+
+.model-option input[type="radio"]:checked + .model-name {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.model-option input[type="radio"]:checked ~ .model-desc {
+    color: var(--primary-color);
+}
+
+.model-option:has(input[type="radio"]:checked) {
+    border-color: var(--primary-color);
+    background: linear-gradient(135deg, #e3f2fd 0%, #f0f7ff 100%);
+    box-shadow: 0 2px 8px rgba(52, 152, 219, 0.2);
+}
+
+.model-name {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-color);
+    transition: var(--transition);
+}
+
+.model-name i {
+    font-size: 1rem;
+    color: var(--primary-color);
+}
+
+.model-desc {
+    /* font-size: 0.8rem; */
+    font-size: 0.7rem;
+    color: var(--light-text);
+    transition: var(--transition);
+}
+
+/* 问题类型指示器 */
+.question-types {
+    margin-bottom: 25px;
+}
+
+.question-types h4 {
+    margin-bottom: 15px;
+    color: var(--text-color);
+    font-size: 1.1rem;
+}
+
+.type-indicator {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.type-tag {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    background: var(--bg-color);
+    color: var(--light-text);
+    border: 1px solid var(--border-color);
+    transition: var(--transition);
+}
+
+.type-tag.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+/* 聊天区域 */
+.chat-area {
+    margin-left: 270px;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: calc(100vw - 270px);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    /* animation: fadeInRight 0.8s ease; */
+}
+
+/* 聊天头部 */
+.chat-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid var(--border-color);
+    background: linear-gradient(135deg, var(--primary-color), #2980b9);
+    color: white;
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+}
+
+.chat-header h3 {
+    font-size: 1.3rem;
+    margin-bottom: 5px;
+}
+
+.chat-header p {
+    opacity: 0.9;
+    font-size: 0.95rem;
+}
+
+/* 消息列表 */
+.messages {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 16px;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+.message {
+    margin-bottom: 20px;
+    animation: fadeInUp 0.5s ease;
+}
+
+.message.user {
+    text-align: right;
+    background: none !important;
+    box-shadow: none !important;
+    color: #222;
+}
+
+.message.assistant {
+    text-align: left;
+}
+
+.message-content {
+    background: #fff !important;
+    color: var(--text-color);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    font-size: 1rem;
+    word-break: break-word;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    max-width: 100%;
+    overflow-x: auto;
+    margin-bottom: 6px;
+}
+
+.message.user .message-content {
+    background: #f5f6fa !important;
+    color: #222 !important;
+    border-bottom-right-radius: 5px;
+}
+
+.message.assistant .message-content {
+    background: var(--bg-color);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-bottom-left-radius: 5px;
+}
+
+.message-time {
+    font-size: 0.8rem;
+    color: var(--light-text);
+    margin-top: 5px;
+    opacity: 0.7;
+    border: none;
+    background: none;
+    box-shadow: none;
+}
+
+/* 输入区域 */
+.input-area {
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: var(--card-bg);
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
+    z-index: 10;
+    padding: 12px 20px 8px 20px;
+}
+
+.input-container {
+    display: flex;
+    gap: 15px;
+    align-items: flex-end;
+}
+
+.input-container textarea {
+    flex: 1;
+    padding: 15px;
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    resize: none;
+    min-height: 50px;
+    max-height: 120px;
+    transition: var(--transition);
+}
+
+.input-container textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.send-btn {
+    padding: 15px 25px;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.send-btn:hover {
+    background: #2980b9;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+}
+
+.send-btn:disabled {
+    background: var(--light-text);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* 加载动画 */
+.loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--light-text);
+    font-style: italic;
+}
+
+.spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border-color);
+    border-top: 2px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+/* 状态指示器 */
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    padding: 10px 15px;
+    background: var(--bg-color);
+    border-radius: 8px;
+    border-left: 4px solid var(--secondary-color);
+}
+
+.status-indicator.error {
+    border-left-color: var(--accent-color);
+    background: #fdf2f2;
+}
+
+.status-indicator.success {
+    border-left-color: var(--secondary-color);
+    background: #f0f9ff;
+}
+
+/* 响应式设计 */
+@media (max-width: 900px) {
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 200px;
+        padding: 15px 8px 15px 8px;
+        z-index: 200;
+        transform: translateX(-100%);
+        transition: transform 0.3s;
+    }
+    .sidebar.active {
+        transform: translateX(0);
+    }
+    .chat-area {
+        margin-left: 0;
+    }
+    
+    /* 移动端模型选择器优化 */
+    .model-selector {
+        padding: 12px;
+        margin-bottom: 20px;
+    }
+    
+    .model-selector h4 {
+        font-size: 1rem;
+        margin-bottom: 12px;
+    }
+    
+    .model-option {
+        padding: 10px;
+        font-size: 0.9rem;
+    }
+    
+    .model-name {
+        font-size: 0.9rem;
+    }
+    
+    .model-desc {
+        font-size: 0.75rem;
+    }
+}
+
+/* 动画 */
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* 滚动条样式 */
+.messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+.messages::-webkit-scrollbar-track {
+    background: var(--bg-color);
+    border-radius: 3px;
+}
+
+.messages::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+}
+
+.messages::-webkit-scrollbar-thumb:hover {
+    background: var(--light-text);
+}
+
+/* 全局pre标签样式 - 最高优先级 */
+pre, 
+body pre,
+div pre,
+.messages pre,
+* pre,
+:root pre,
+html pre,
+body > pre,
+* > pre,
+*:not(.code-block) pre,
+.code-block pre,
+pre[class],
+pre[class*="language-"],
+pre:not([class]) {
+    background: #f8fafc !important;
+    color: #1e293b !important;
+    border: none !important;
+    background-color: #f8fafc !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+}
+
+/* 确保没有任何内联样式或其他规则可以覆盖pre背景色 */
+pre[style] {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
+    color: #1e293b !important;
+}
+
+/* 代码块样式 */
+.code-block {
+    margin: 15px 0;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    max-width: 100%;
+    background: #f8fafc;
+}
+
+.code-header, div.code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 15px;
+    background: #f7fafc !important;
+    color: #2d3748 !important;
+    /* background: #2d3748;
+        color: white; */
+}
+
+.language-tag {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.copy-btn {
+    background: #e2e8f0;
+    color: #2d3748;
+    border: 1px solid #cbd5e0;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.copy-btn:hover {
+    background: #cbd5e0;
+}
+
+.code-block pre {
+    margin: 0;
+    padding: 15px;
+    background: #f8fafc;
+    color: #1e293b;
+    overflow-x: auto;
+    font-family: 'Fira Code', 'Monaco', 'Consolas', monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    max-width: 100%;
+    word-break: break-all;
+    white-space: pre-wrap;
+}
+
+.code-block code {
+    background: none;
+    color: #1e293b;
+    padding: 0;
+    border-radius: 0;
+    font-size: inherit;
+    font-weight: 400;
+    text-shadow: none;
+}
+
+/* 确保代码高亮后的文字清晰可见 */
+.code-block code.hljs {
+    color: #1e293b !important;
+    background: transparent !important;
+}
+
+.code-block .hljs-keyword {
+    color: #0000ff !important;
+}
+
+.code-block .hljs-string {
+    color: #a31515 !important;
+}
+
+.code-block .hljs-comment {
+    color: #008000 !important;
+}
+
+.code-block .hljs-function {
+    color: #795e26 !important;
+}
+
+.code-block .hljs-number {
+    color: #098658 !important;
+}
+
+.code-block .hljs-type {
+    color: #2b91af !important;
+}
+
+/* 覆盖 Prism.js 的默认样式，解决代码显示模糊问题 */
+.code-block code[class*="language-"],
+.code-block pre[class*="language-"] {
+    color: #1e293b !important;
+    /* background: #1e1e1e !important; */
+    background: #f8fafc !important;
+    text-shadow: none !important; /* 移除导致模糊的阴影 */
+    font-family: 'Fira Code', 'Monaco', 'Consolas', monospace !important;
+    font-size: 0.9rem !important;
+    line-height: 1.6 !important;
+}
+
+/* 覆盖 Prism.js 的 token 颜色 */
+.code-block .token.cdata,
+.code-block .token.comment,
+.code-block .token.doctype,
+.code-block .token.prolog {
+    color: #6a9955 !important; /* 注释 - 绿色 */
+}
+
+.code-block .token.punctuation {
+    color: #d4d4d4 !important; /* 标点符号 */
+}
+
+.code-block .token.boolean,
+.code-block .token.constant,
+.code-block .token.deleted,
+.code-block .token.number,
+.code-block .token.property,
+.code-block .token.symbol,
+.code-block .token.tag {
+    color: #569cd6 !important; /* 关键字 - 蓝色 */
+}
+
+.code-block .token.attr-name,
+.code-block .token.builtin,
+.code-block .token.char,
+.code-block .token.inserted,
+.code-block .token.selector,
+.code-block .token.string {
+    color: #ce9178 !important; /* 字符串 - 橙色 */
+}
+
+.code-block .token.entity,
+.code-block .token.operator,
+.code-block .token.url {
+    color: #d4d4d4 !important;
+    background: transparent !important;
+}
+
+.code-block .token.atrule,
+.code-block .token.attr-value,
+.code-block .token.keyword {
+    color: #569cd6 !important; /* 关键字 - 蓝色 */
+}
+
+.code-block .token.class-name,
+.code-block .token.function {
+    color: #dcdcaa !important; /* 函数 - 黄色 */
+}
+
+.code-block .token.important,
+.code-block .token.regex,
+.code-block .token.variable {
+    color: #ce9178 !important; /* 变量 - 橙色 */
+}
+
+/* 确保选中时的背景色清晰 */
+.code-block code[class*="language-"]::selection,
+.code-block code[class*="language-"]::-moz-selection,
+.code-block pre[class*="language-"]::selection,
+.code-block pre[class*="language-"]::-moz-selection {
+    text-shadow: none !important;
+    background: #264f78 !important; /* 选中时的背景色 */
+    color: #ffffff !important;
+}
+
+.code-block p {
+    margin: 0.8px !important; /* 仅代码块内的<p>生效 */
+}
+
+.inline-code {
+    background: #f7fafc;
+    color: #e53e3e;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'Monaco', 'Consolas', monospace;
+    font-size: 0.9em;
+}
+
+/* 简化后的图表容器样式，保留diagram-type类 */
+.diagram-type {
+    font-size: 5rem;
+    font-weight: 500;
+    color: #4a5568;
+    white-space: nowrap;
+}
+
+.mermaid-error {
+    color: #e53e3e;
+    padding: 10px;
+    background: #fed7d7;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+/* 视频容器样式 */
+.video-container {
+    margin: 16px 0;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    background: var(--card-bg);
+}
+
+.video-header {
+    background: var(--primary-color);
+    color: white;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.video-type {
+    display: inline-block;
+}
+
+.video-content {
+    padding: 16px;
+}
+
+.video-content iframe,
+.video-content video {
+    border: none;
+    border-radius: 4px;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.video-caption {
+    font-size: 0.85rem;
+    color: var(--light-text);
+    margin-top: 8px;
+    line-height: 1.4;
+}
+
+/* 工具提示 */
+.tooltip {
+    position: relative;
+    display: inline-block;
+}
+
+.tooltip .tooltiptext {
+    visibility: hidden;
+    width: 200px;
+    background-color: var(--text-color);
+    color: white;
+    text-align: center;
+    border-radius: 6px;
+    padding: 8px;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%;
+    left: 50%;
+    margin-left: -100px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-size: 0.85rem;
+}
+
+.tooltip:hover .tooltiptext {
+    visibility: visible;
+    opacity: 1;
+}
+
+.sidebar-toggle {
+    display: none;
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 300;
+    background: var(--primary-color);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 1.3rem;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: background 0.2s;
+}
+.sidebar-toggle:hover {
+    background: var(--secondary-color);
+}
+@media (max-width: 900px) {
+    .sidebar-toggle {
+        display: block;
+    }
+}
+
+/* 表格样式 */
+.enhanced-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    max-width: 100%;
+}
+
+.enhanced-table th,
+.enhanced-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    word-wrap: break-word;
+    max-width: 200px;
+}
+
+.enhanced-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.enhanced-table tr:hover {
+    background: #f8f9fa;
+}
+
+/* 消息内容样式增强 */
+.message-content h1,
+.message-content h2,
+.message-content h3 {
+    margin: 25px 0 15px 0;
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+.message-content h1 {
+    font-size: 2rem;
+    border-bottom: 3px solid var(--primary-color);
+    padding-bottom: 8px;
+    margin-top: 0;
+    position: relative;
+}
+
+.message-content h1::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    width: 50px;
+    height: 3px;
+    background: var(--secondary-color);
+}
+
+.message-content h2 {
+    font-size: 1.6rem;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 5px;
+    margin-top: 30px;
+    position: relative;
+    padding-left: 15px;
+}
+
+.message-content h2::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 20px;
+    background: var(--primary-color);
+    border-radius: 2px;
+}
+
+.message-content h3 {
+    font-size: 1.4rem;
+    margin-top: 25px;
+    color: var(--primary-color);
+    border-left: 3px solid var(--secondary-color);
+    padding-left: 12px;
+}
+
+.message-content p {
+    margin: 15px 0;
+    line-height: 1.7;
+    color: #4a5568;
+}
+
+.message-content ul,
+.message-content ol {
+    margin: 15px 0;
+    padding-left: 25px;
+}
+
+.message-content li {
+    margin: 8px 0;
+    line-height: 1.6;
+    color: #4a5568;
+}
+
+/* 层次化列表样式 */
+.message-content ul li {
+    position: relative;
+    padding-left: 5px;
+}
+
+.message-content ul li::before {
+    content: '•';
+    color: var(--primary-color);
+    font-weight: bold;
+    position: absolute;
+    left: -15px;
+}
+
+/* 去除对ul li的所有特殊渲染，恢复为原生li小圆点 */
+.message-content ul li,
+.message-content ul li::before {
+    all: unset;
+    display: list-item;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    margin: 0;
+    padding: 0;
+}
+
+/* 去除对消息内容中有序列表li的特殊样式，恢复原生数字 */
+.message-content ol li,
+.message-content ol li::before {
+    all: unset;
+    display: list-item;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    margin: 0;
+    padding: 0;
+}
+
+.message-content strong {
+    color: var(--primary-color);
+    font-weight: 700;
+    background: linear-gradient(120deg, rgba(52, 152, 219, 0.1) 0%, rgba(52, 152, 219, 0.1) 100%);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.message-content a {
+    color: var(--primary-color);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--primary-color);
+    transition: all 0.3s ease;
+}
+
+.message-content a:hover {
+    color: var(--secondary-color);
+    border-bottom: 1px solid var(--secondary-color);
+    background: rgba(46, 204, 113, 0.1);
+    padding: 2px 4px;
+    border-radius: 4px;
+}
+
+/* 层次化内容容器 */
+.message-content > div {
+    margin: 20px 0;
+    padding: 15px;
+    border-radius: 8px;
+    background: rgba(248, 249, 250, 0.5);
+    border-left: 4px solid var(--primary-color);
+}
+
+/* 层次化内容容器样式 */
+.content-section {
+    margin: 25px 0;
+    padding: 20px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 249, 250, 0.9) 100%);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(52, 152, 219, 0.1);
+    transition: all 0.3s ease;
+}
+
+.content-section:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.main-section {
+    border-left: 6px solid var(--primary-color);
+    background: linear-gradient(135deg, rgba(52, 152, 219, 0.05) 0%, rgba(255, 255, 255, 0.95) 100%);
+}
+
+.sub-section {
+    border-left: 4px solid var(--secondary-color);
+    margin-left: 20px;
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.05) 0%, rgba(255, 255, 255, 0.95) 100%);
+}
+
+.section-title {
+    margin: 0 0 20px 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    font-size: 1.8rem !important;
+    color: var(--primary-color) !important;
+    font-weight: 700 !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.sub-section .section-title {
+    font-size: 1.5rem !important;
+    color: var(--secondary-color) !important;
+}
+
+.section-subtitle {
+    margin: 20px 0 15px 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    font-size: 1.3rem !important;
+    color: #2c3e50 !important;
+    font-weight: 600 !important;
+    border-bottom: 2px solid #ecf0f1 !important;
+    padding-bottom: 8px !important;
+}
+
+/* 层次化间距 */
+.content-section > p:first-child {
+    margin-top: 0;
+}
+
+.content-section > p:last-child {
+    margin-bottom: 0;
+}
+
+/* 图标样式 */
+.message-content h1::after,
+.message-content h2::after {
+    content: attr(data-icon);
+    margin-left: 10px;
+    font-size: 0.8em;
+    opacity: 0.7;
+} 
+
+.student-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.38);
+    padding: 20px;
+}
+
+.student-modal-content {
+    width: min(460px, 100%);
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-hover);
+    overflow: hidden;
+}
+
+.student-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.student-modal-header h3 {
+    margin: 0;
+    color: var(--text-color);
+}
+
+.student-modal-close {
+    border: none;
+    background: transparent;
+    color: var(--light-text);
+    cursor: pointer;
+    font-size: 1.8rem;
+    line-height: 1;
+}
+
+.student-modal-body {
+    padding: 20px 22px;
+}
+
+.student-modal-input {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+.student-class-info {
+    margin-top: 12px;
+    color: var(--light-text);
+    font-size: 0.92rem;
+}
+
+.student-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 22px 20px;
+}
+
+/* 系统回复内容统一样式 */
+.system-section {
+    border: 1.5px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--card-bg);
+    margin: 24px 0;
+    padding: 18px 22px 18px 22px;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+}
+.system-section-title {
+    font-size: 1.15em;
+    font-weight: bold;
+    color: var(--primary-color);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.system-section-title i {
+    color: var(--primary-color);
+    font-size: 1.1em;
+}
+.system-section-list {
+    margin-left: 22px;
+    margin-bottom: 0;
+}
+.system-section-list li {
+    margin-bottom: 8px;
+    line-height: 1.7;
+    font-size: 1em;
+    color: var(--text-color);
+} 
+
+/* 简化的Mermaid图样式，修复显示问题 */
+.mermaid-container {
+    margin: 20px 0;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+    background: white;
+    max-width: 100%;
+    min-height: 400px;
+    padding: 0;
+}
+
+.mermaid-header {
+    padding: 10px 15px;
+    background: #f7fafc;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.mermaid-content {
+    padding: 20px;
+    text-align: center;
+    overflow-x: auto;
+    overflow-y: auto;
+    min-height: 350px;
+}
+
+/* Mermaid关系图容器自适应更大，始终居中且最大化显示 */
+.mermaid-container, .mermaid {
+    width: 100vw !important;
+    min-height: 70vh !important;
+    /*max-width: none !important;*/
+    max-width: 100% !important;
+    overflow: auto !important;
+    background: #fff;
+    margin: 0 auto 24px auto;
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+.mermaid svg {
+    width: 90vw !important;
+    height: 70vh !important;
+    /*max-width: none !important;*/
+    max-width: 100% !important;
+    display: block;
+    margin: 0 auto;
+}

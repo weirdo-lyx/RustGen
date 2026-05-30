@@ -1,0 +1,215 @@
+.analytics-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.analytics-header h2 {
+    margin: 0;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.filters select {
+    min-width: 150px;
+    /* 为多选样式做准备 */
+    /* height: auto; */
+    /* padding: 5px 12px; */
+}
+
+/* KPI 卡片网格布局 */
+.analytics-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.kpi-card {
+    display: flex;
+    align-items: center;
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    gap: 15px;
+}
+
+.kpi-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.bg-blue { background-color: var(--primary-color); }
+.bg-green { background-color: var(--secondary-color); }
+.bg-orange { background-color: #f39c12; }
+.bg-purple { background-color: var(--purple); } /* 假设 --purple 已在 teacher_layout.css 中定义 */
+
+.kpi-details h3 {
+    font-size: 1.8rem;
+    margin: 0;
+    color: var(--text-color);
+}
+
+.kpi-details p {
+    margin: 0;
+    color: var(--light-text);
+    font-size: 0.9rem;
+}
+
+/* 图表网格布局 */
+.analytics-charts {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* 默认两列 */
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+/* 响应式：小屏幕下改为一列 */
+@media (max-width: 900px) {
+    .analytics-charts {
+        grid-template-columns: 1fr;
+    }
+}
+
+.chart-container {
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+}
+
+.chart-container h3 {
+    margin-top: 0;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.chart-container canvas {
+    width: 100% !important;
+    height: 300px !important;
+    max-height: 300px !important;
+}
+
+/* 详细数据表格 */
+.analytics-details h3 {
+    color: var(--text-color);
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.class-data-table-container {
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.class-data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.class-data-table th,
+.class-data-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.class-data-table th {
+    background-color: var(--bg-color);
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.class-data-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.common-issues-grid {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 18px;
+}
+
+.common-issues-grid h4 {
+    margin: 0 0 10px;
+    color: var(--text-color);
+}
+
+.common-issues-grid ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.common-issues-grid li {
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+/* 响应式表格 */
+@media (max-width: 900px) {
+    .analytics-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .filters {
+        width: 100%;
+        justify-content: center;
+    }
+    /* 表格堆叠 */
+    .class-data-table, .class-data-table thead, .class-data-table tbody, .class-data-table th, .class-data-table td, .class-data-table tr {
+        display: block;
+    }
+    .class-data-table thead tr {
+        position: absolute;
+        top: -9999px;
+        left: -9999px;
+    }
+    .class-data-table tr {
+        border: 1px solid var(--border-color);
+        margin-bottom: 10px;
+        padding: 10px;
+        border-radius: 8px;
+    }
+    .class-data-table td {
+        border: none;
+        position: relative;
+        padding-left: 50% !important; /* 为标签留出空间 */
+        text-align: right;
+    }
+    .class-data-table td:before {
+        content: attr(data-label) ": ";
+        position: absolute;
+        left: 15px;
+        font-weight: bold;
+        color: var(--text-color);
+    }
+    .common-issues-grid {
+        grid-template-columns: 1fr;
+    }
+}

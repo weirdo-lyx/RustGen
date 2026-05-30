@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生管理 - Rust教学管理平台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher_layout_global.css') }}"> <!-- 引入通用布局CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher_students_anlyse.css') }}"> <!-- 引入学生管理特有CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modal.css') }}"> <!-- 引入模态框CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+<div class="container">
+     <!-- 用户数据隐藏元素 -->
+    <input type="hidden" id="currentUserId" value="{{ user.user_id }}">
+    <input type="hidden" id="currentUserRole" value="{{ user.user_role }}">
+    <input type="hidden" id="currentUserName" value="{{ user.user_name }}">
+
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="header">
+            <h1><i class="fas fa-graduation-cap"></i> 教学管理平台</h1>
+            <p>教师端</p>
+        </div>
+
+        <div class="user-info">
+            <label>当前用户</label>
+            <div class="current-user">
+                <strong id="currentTeacherName">{{ user.user_name }}</strong>
+                <span class="user-role">教师</span>
+            </div>
+            <div class="user-status">
+                <span class="status-dot online"></span>
+                <span>在线</span>
+            </div>
+            <button class="action-btn logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <h3><i class="fas fa-tachometer-alt"></i> 仪表盘</h3>
+            <a href="/teacher/dashboard" class="nav-link"><i class="fas fa-home"></i> 概览</a>
+            <a href="/teacher/students_analyse" class="nav-link active"><i class="fas fa-users"></i> 学生管理</a>
+            <a href="/teacher/class_analyse" class="nav-link"><i class="fas fa-chart-line"></i> 班级分析</a>
+            <a href="/teacher/content" class="nav-link"><i class="fas fa-book"></i> 内容管理</a>
+        </nav>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <div class="student-management-header">
+            <h2><i class="fas fa-users"></i> 学生管理</h2>
+            <div class="controls">
+                <select id="classSelect">
+                    <option value="">全部班级</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="搜索学生姓名或ID...">
+                <button class="action-btn" id="createClassBtn"><i class="fas fa-plus"></i> 创建班级</button>
+                <button class="action-btn"><i class="fas fa-plus"></i> 添加学生</button>
+            </div>
+        </div>
+
+        <!-- 班级列表容器 -->
+        <div class="class-list-container" id="classListContainer">
+            <!-- 班级卡片将通过JavaScript动态生成 -->
+        </div>
+
+    </div>
+</div>
+
+<!-- 创建班级模态框 -->
+<div id="createClassModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>创建新班级</h3>
+            <span class="close closeModal" id="closeCreateClassModal">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="createClassForm">
+                <div class="form-group">
+                    <label for="classNameInput">班级名称:</label>
+                    <input type="text" id="classNameInput" class="form-control" placeholder="请输入班级名称" maxlength="50" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="action-btn cancel-btn" id="cancelCreateClassBtn"><i class="fas fa-times"></i> 取消</button>
+                    <button type="button" class="action-btn" id="confirmCreateClassBtn"><i class="fas fa-check"></i> 确认创建</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 邀请码展示模态框 -->
+<div id="inviteCodeModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>班级邀请码</h3>
+            <span class="close closeModal" id="closeInviteCodeModal">&times;</span>
+        </div>
+        <div class="modal-body">
+            <p>请将以下邀请码分享给学生，学生可通过邀请码加入班级：</p>
+            <div class="invite-code-container">
+                <div class="invite-code-display" id="inviteCodeText"></div>
+                <button class="action-btn copy-btn" onclick="app.copyInviteCode()"><i class="fas fa-copy"></i> 复制邀请码</button>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="action-btn" id="closeInviteCodeModalBtn"><i class="fas fa-check"></i> 确定</button>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/teacher_students.js') }}"></script> <!-- 引入学生管理特有JS -->
+<script>
+    // 示例：班级选择功能 (实际需结合API)
+    document.getElementById('classSelect').addEventListener('change', function(e) {
+        const selectedClass = e.target.value;
+        console.log('选择班级:', selectedClass);
+        // 这里可以显示/隐藏对应的班级卡片或表格
+        document.querySelectorAll('.class-card').forEach(card => {
+            if (selectedClass === '' || card.dataset.class === selectedClass) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+
+    // 示例：搜索功能 (实际需结合API)
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        console.log('搜索:', e.target.value);
+        // 这里可以调用API进行搜索过滤
+    });
+</script>
+</body>
+</html>

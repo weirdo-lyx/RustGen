@@ -1,0 +1,7 @@
+.env
+.codex
+app.log
+*.generated.service
+performance_reports/report_*.json
+SQL1.zip
+deploy/

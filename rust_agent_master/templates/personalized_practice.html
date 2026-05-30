@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个性化题目生成 - Rust知识解释智能体</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/highlight.js/11.8.0/styles/github.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: #f5f6fa;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            flex-direction: column;
+        }
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 48px 0;
+        }
+        .nav-btn-group {
+            display: flex;
+            gap: 18px;
+            margin-bottom: 24px;
+            width: 100%;
+            max-width: 1100px;
+            padding: 0 20px;
+            box-sizing: border-box;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            background: #4f8cff;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 22px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover {
+            background: #3a79e0;
+        }
+        .editor-card {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 4px 24px rgba(52,152,219,0.1);
+            padding: 30px;
+            max-width: 1100px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .editor-title {
+            font-size: 1.3rem;
+            color: #222;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .blue-underline {
+            width: 200px;
+            height: 4px;
+            background: #4f8cff;
+            border-radius: 2px;
+            margin: 10px 0 24px 0;
+        }
+        .personalized-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .input-group label {
+            font-weight: bold;
+            color: #333;
+        }
+        .input-group input {
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .generate-btn {
+            background: linear-gradient(90deg, #4f8cff 0%, #27ae60 100%);
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            padding: 12px 36px;
+            font-size: 1.08rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 20px auto;
+            transition: opacity 0.2s;
+        }
+        .generate-btn:hover {
+            opacity: 0.9;
+        }
+        .report-area {
+            margin-top: 20px;
+            background: #f9f9f9;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 200px;
+            white-space: pre-wrap;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .loading {
+            display: none;
+            color: #4f8cff;
+            font-style: italic;
+            text-align: center;
+        }
+        .question-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+        }
+        .question-title {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .question-content {
+            margin-bottom: 15px;
+            line-height: 1.6;
+            color: #444;
+        }
+        .answer-section {
+            margin-top: 20px;
+        }
+        .answer-toggle, .explanation-toggle {
+            background: #4f8cff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: background 0.2s;
+        }
+        .explanation-toggle {
+            background: #27ae60;
+        }
+        .answer-toggle:hover {
+            background: #3a79e0;
+        }
+        .explanation-toggle:hover {
+            background: #219653;
+        }
+        .answer-content, .explanation-content {
+            display: none;
+            background: #f0f4ff;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 10px;
+            border: 1px solid #d4e3ff;
+        }
+        .explanation-content {
+            background: #e8f5e9;
+            border-color: #c8e6c9;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 9999;
+            display: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .toast.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        .toast.error {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecdd3;
+        }
+        /* Monaco编辑器样式适配 */
+        .editor-container {
+            width: 100%;
+            height: 300px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .run-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+        .run-result {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+            min-height: 30px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-content">
+        <div class="nav-btn-group">
+            <button class="nav-btn" onclick="window.location.href='/dashboard'">
+                <i class="fas fa-arrow-left"></i> 返回问答界面
+            </button>
+            <a href="{{ url_for('show_exercise_query')|e }}" class="nav-btn">
+                <i class="fas fa-book"></i> 前往习题库
+            </a>
+            <button class="nav-btn" onclick="window.location.href='/code_editor'">
+                <i class="fas fa-code"></i> 代码编辑器
+            </button>
+            <button class="nav-btn" onclick="window.location.href='/history_questions'">
+                <i class="fas fa-clipboard-list"></i> 查看已保存题目
+            </button>
+        </div>
+
+        <div class="editor-card">
+            <div class="editor-title">
+                <i class="fas fa-magic"></i> 个性化题目生成
+            </div>
+            <div class="blue-underline"></div>
+
+            <div class="personalized-container">
+                <div class="input-group">
+                    <label for="student_no"><i class="fas fa-user-graduate"></i> 学生编号</label>
+                    <input type="text" id="student_no" placeholder="请输入您的学生编号" value="{{ user.user_id if user is defined and user else '' }}">
+                </div>
+
+                <button class="generate-btn" id="generateReportBtn">
+                    <i class="fas fa-file-alt"></i> 查看练习指导报告
+                </button>
+
+                <div class="loading" id="loading">正在获取报告，请稍候...</div>
+
+                <div class="report-area" id="reportArea">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+                        <i class="fas fa-file-alt" style="font-size: 24px; color: #4f8cff;"></i>
+                        <h3 style="margin: 0; color: #2c3e50;">个性化练习指导报告</h3>
+                    </div>
+                    <div id="reportContent" style="background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); line-height: 1.8; color: #34495e;">
+                        <p style="color: #7f8c8d; text-align: center; padding: 40px 0;">点击上方按钮查看个性化练习指导报告</p>
+                    </div>
+                </div>
+
+                <!-- 题目生成区域 -->
+                <button class="generate-btn" id="generateQuestionsBtn" style="display: none;">
+                    <i class="fas fa-graduation-cap"></i> 生成个性化Rust题目
+                </button>
+
+                <div class="loading" id="questionsLoading">正在生成题目，请稍候...</div>
+
+                <div id="questionsArea" style="margin-top: 30px; width: 100%;">
+                    <h3>个性化Rust学习题目</h3>
+                    <div id="questionsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast success" id="successToast"><i class="fas fa-check-circle"></i> <span id="successMsg"></span></div>
+    <div class="toast error" id="errorToast"><i class="fas fa-exclamation-circle"></i> <span id="errorMsg"></span></div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/monaco-editor/0.41.0/min/vs/loader.js"></script>
+    <script>
+        // 提示消息函数
+        function showToast(type, msg) {
+            const toast = document.getElementById(`${type}Toast`);
+            const msgEl = document.getElementById(`${type}Msg`);
+            msgEl.textContent = msg;
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 3000);
+        }
+
+        // 接口地址配置
+        const CURRENT_API_BASE = window.location.origin;
+
+        // 存储Monaco编辑器实例
+        let editorInstances = {};
+
+        // ========== 关键修改1：定义默认Rust主函数 ==========
+        const DEFAULT_RUST_MAIN = `fn main() {
+    // 请在这里编写你的Rust代码
+}`;
+
+        // 初始化Monaco编辑器（强制使用默认主函数）
+        function initMonacoEditor(editorId, codeContent) {
+            // 优先使用题目代码，无则使用默认主函数
+            const finalCode = codeContent?.trim() || DEFAULT_RUST_MAIN;
+
+            require.config({ paths: { 'vs': 'https://cdn.bootcdn.net/ajax/libs/monaco-editor/0.41.0/min/vs' } });
+            require(['vs/editor/editor.main'], function () {
+                const editorElement = document.getElementById(editorId);
+                if (editorElement) {
+                    const editor = monaco.editor.create(editorElement, {
+                        value: finalCode,  // 使用最终的默认/题目代码
+                        language: 'rust',
+                        theme: 'vs-dark',
+                        automaticLayout: true,
+                        minimap: { enabled: true },
+                        fontSize: 14
+                    });
+                    editorInstances[editorId] = editor;
+                }
+            });
+        }
+
+        // 获取练习指导报告
+        document.getElementById('generateReportBtn').addEventListener('click', async function() {
+            const studentNo = document.getElementById('student_no').value.trim();
+            const loading = document.getElementById('loading');
+            const reportContent = document.getElementById('reportContent');
+
+            if (!studentNo) {
+                showToast('error', '请输入学生编号');
+                return;
+            }
+
+            loading.style.display = 'block';
+            reportContent.innerHTML = '<p style="text-align:center;">正在获取个性化练习指导报告...</p>';
+
+            try {
+                const response = await fetch(`${CURRENT_API_BASE}/api/personalized_guidance_report?student_no=${encodeURIComponent(studentNo)}`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    reportContent.innerHTML = `<div style="white-space: pre-wrap; word-break: break-word;">${data.data.guidance_report}</div>`;
+                    showToast('success', '练习指导报告获取成功');
+                    document.getElementById('generateQuestionsBtn').style.display = 'flex';
+                } else {
+                    reportContent.innerHTML = `<p style="color: #e74c3c; text-align: center;">获取失败：${data.message}</p>`;
+                    showToast('error', data.message || '获取失败');
+                }
+            } catch (error) {
+                let errorMsg = error.message.includes('Failed to fetch')
+                    ? '无法连接到当前应用的练习指导服务，请刷新页面后重试'
+                    : `获取出错：${error.message}`;
+                reportContent.innerHTML = `<p style="color: #e74c3c; text-align:center;">${errorMsg}</p>`;
+                showToast('error', errorMsg);
+            } finally {
+                loading.style.display = 'none';
+            }
+        });
+
+        // 生成个性化题目
+        document.getElementById('generateQuestionsBtn').addEventListener('click', async function() {
+            const studentNo = document.getElementById('student_no').value.trim();
+            const reportContent = document.getElementById('reportContent').textContent.trim();
+            const loading = document.getElementById('questionsLoading');
+            const questionsList = document.getElementById('questionsList');
+
+            if (!studentNo) {
+                showToast('error', '请输入学生编号');
+                return;
+            }
+
+            if (reportContent.includes('点击上方按钮查看个性化练习指导报告')) {
+                showToast('error', '请先获取练习指导报告');
+                return;
+            }
+
+            loading.style.display = 'block';
+            questionsList.innerHTML = '<p style="text-align:center;">正在生成个性化Rust题目...</p>';
+
+            try {
+                // 调用后端个性化题目生成接口
+                const response = await fetch(`${CURRENT_API_BASE}/api/generate_personalized_questions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        student_no: studentNo,
+                        guidance_report: reportContent
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    // 渲染生成的题目列表
+                    renderQuestions(data.questions);
+                    showToast('success', '个性化Rust题目生成成功');
+                } else {
+                    questionsList.innerHTML = `<p style="color: #e74c3c; text-align:center;">生成失败：${data.message}</p>`;
+                    showToast('error', data.message || '生成失败');
+                }
+            } catch (error) {
+                questionsList.innerHTML = `<p style="color: #e74c3c; text-align:center;">生成出错：${error.message}</p>`;
+                showToast('error', `请求出错：${error.message}`);
+            } finally {
+                loading.style.display = 'none';
+            }
+        });
+
+        // 渲染题目列表
+        function renderQuestions(questions) {
+            const questionsList = document.getElementById('questionsList');
+
+            if (!questions || questions.length === 0) {
+                questionsList.innerHTML = '<p style="text-align:center;">未生成任何题目，请重试。</p>';
+                return;
+            }
+
+            let html = '';
+            questions.forEach((question, index) => {
+                const editorId = `editor_${index}`;
+                html += `
+                    <div class="question-card">
+                        <div class="question-title">
+                            <i class="fas fa-question-circle"></i> 题目 ${index + 1}
+                        </div>
+                        <div class="question-content">${question.question}</div>
+
+                        <!-- Rust代码编辑区 -->
+                        <div>
+                            <h4>代码编辑区：</h4>
+                            <div id="${editorId}" class="editor-container"></div>
+                            <button class="run-btn" onclick="runRustCode(${index})">
+                                <i class="fas fa-play"></i> 运行代码
+                            </button>
+                            <div id="run_result_${index}" class="run-result"></div>
+                        </div>
+
+                        <!-- 答案区域 -->
+                        <div class="answer-section">
+                            <button class="answer-toggle" onclick="toggleAnswer(${index})">显示答案</button>
+                            <div id="answer_${index}" class="answer-content">
+                                <h4>答案：</h4>
+                                <pre><code class="language-rust">${question.answer || '暂无答案'}</code></pre>
+                            </div>
+
+                            <button class="explanation-toggle" onclick="toggleExplanation(${index})">显示解析</button>
+                            <div id="explanation_${index}" class="explanation-content">
+                                <h4>解析：</h4>
+                                <p>${question.explanation || '暂无解析'}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            questionsList.innerHTML = html;
+
+            // 初始化每个题目的Monaco编辑器（传入题目代码，无则用默认主函数）
+            questions.forEach((question, index) => {
+                initMonacoEditor(`editor_${index}`, question.code);
+            });
+
+            // 高亮代码
+            hljs.highlightAll();
+        }
+
+        // 切换答案显示
+        function toggleAnswer(index) {
+            const answerContent = document.getElementById(`answer_${index}`);
+            const btn = event.target;
+            if (answerContent.style.display === 'none' || answerContent.style.display === '') {
+                answerContent.style.display = 'block';
+                btn.textContent = '隐藏答案';
+            } else {
+                answerContent.style.display = 'none';
+                btn.textContent = '显示答案';
+            }
+        }
+
+        // 切换解析显示
+        function toggleExplanation(index) {
+            const explanationContent = document.getElementById(`explanation_${index}`);
+            const btn = event.target;
+            if (explanationContent.style.display === 'none' || explanationContent.style.display === '') {
+                explanationContent.style.display = 'block';
+                btn.textContent = '隐藏解析';
+            } else {
+                explanationContent.style.display = 'none';
+                btn.textContent = '显示解析';
+            }
+        }
+
+        // ========== 关键修改2：复用后端run_rust_code接口运行代码 ==========
+        async function runRustCode(index) {
+            const editor = editorInstances[`editor_${index}`];
+            const resultDiv = document.getElementById(`run_result_${index}`);
+
+            if (!editor) {
+                showToast('error', '代码编辑器未初始化');
+                return;
+            }
+
+            const code = editor.getValue().trim();
+            if (!code) {
+                resultDiv.innerHTML = '<span style="color: #e74c3c;">代码不能为空</span>';
+                return;
+            }
+
+            resultDiv.innerHTML = '<span style="color: #4f8cff; display:block; text-align:center;">正在编译运行代码...</span>';
+
+            try {
+                // 直接调用后端已有的run_rust_code接口
+                const response = await fetch(`${CURRENT_API_BASE}/api/run_rust_code`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: code })
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    let resultHtml = '<h5 style="margin: 5px 0;">运行结果：</h5>';
+                    if (data.stdout) {
+                        resultHtml += `<div style="background: #2ecc71; color: white; padding: 5px; border-radius: 4px; margin-bottom: 5px;">输出：\n${data.stdout}</div>`;
+                    }
+                    if (data.stderr) {
+                        resultHtml += `<div style="background: #e74c3c; color: white; padding: 5px; border-radius: 4px;">错误：\n${data.stderr}</div>`;
+                    }
+                    resultDiv.innerHTML = resultHtml;
+                } else {
+                    resultDiv.innerHTML = `
+                        <h5 style="margin: 5px 0; color: #e74c3c;">运行失败：</h5>
+                        <p>${data.message}</p>
+                        ${data.stderr ? `<div style="background: #e74c3c; color: white; padding: 5px; border-radius: 4px; margin-top: 5px;">${data.stderr}</div>` : ''}
+                    `;
+                    showToast('error', data.message || '代码运行失败');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<span style="color: #e74c3c; display:block; text-align:center;">请求出错：${error.message}</span>`;
+                showToast('error', `运行代码出错：${error.message}`);
+            }
+        }
+
+        // 全局错误捕获
+        window.addEventListener('error', function(e) {
+            console.error('全局JS错误：', e);
+            showToast('error', `页面脚本出错：${e.message}`);
+        });
+
+        // 页面加载完成初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            hljs.highlightAll();
+        });
+    </script>
+</body>
+</html>
